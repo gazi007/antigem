@@ -145,6 +145,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     TERMUX_ONLY({ L.settings.dialog.termuxOnly }, { L.settings.dialog.worksWithTheTermuxEnvironment }),
     BACKUPS({ L.settings.dialog.backupsRestore }, { L.settings.dialog.backUpTheLinuxEnvironmentAgent }),
     DATA_PROTECTION({ L.settings.dialog.dataLossProtection }, { L.settings.dialog.uninstallShieldAppInfoClearData }),
+    SECURITY_BRIDGE({ "Security Bridge" }, { "Hardware-backed owner key and signing tests" }),
     PROJECT_CHECKPOINTS({ L.settings.dialog.projectCheckpoints }, { L.settings.dialog.goBackToBeforeAnyChat }),
     COMMANDS({ L.settings.dialog.commandsPermissions }, { L.settings.dialog.autoRunPolicySandboxModeAnd }),
     ANTIGRAVITY({ L.common.antigravity }, { L.settings.dialog.accountCliMcpServersSkillsPlugins }),
@@ -1210,6 +1211,7 @@ fun SettingsDialog(
                     )
                     SettingsSection.DEV_LOGS -> DeveloperLogScreen(cardBg = cardBg, cardBorder = cardBorder)
                     SettingsSection.DEV_RUNTIME -> DeveloperRuntimeScreen(cardBg = cardBg, cardBorder = cardBorder)
+                    SettingsSection.SECURITY_BRIDGE -> SecurityBridgeScreen()
                     SettingsSection.TROUBLESHOOT -> TroubleshootScreen(
                         cardBg = cardBg,
                         cardBorder = cardBorder,
@@ -1444,6 +1446,7 @@ private fun MainSettingsMenu(
                 // backups are of the phone's own Linux environment, so only with it installed and not in server mode
                 if (isLocalToolsInstalled && !ai.antigem.data.preferences.AuthPreferences.currentRemoteMode)
                     row(SettingsSection.BACKUPS, Icons.Outlined.Backup, c.info) else null,
+                row(SettingsSection.SECURITY_BRIDGE, Icons.Outlined.Security, c.accentIndigo),
                 row(SettingsSection.DATA_PROTECTION, Icons.Outlined.Security, c.success)
             ),
             listOfNotNull(
