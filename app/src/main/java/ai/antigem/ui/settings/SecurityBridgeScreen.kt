@@ -43,7 +43,7 @@ private const val EXTRA_POLICY_VERSION = "policy_version"
 @Composable
 internal fun SecurityBridgeScreen() {
     val context = LocalContext.current
-    val isReleasePackage = context.packageName == "ai.antigem"
+    val isIntegrationTarget = context.packageName == "ai.antidev"
     var pendingAction by remember { mutableStateOf("none") }
     var status by remember { mutableStateOf("Not checked yet.") }
     var keyDetails by remember { mutableStateOf<String?>(null) }
@@ -130,10 +130,10 @@ internal fun SecurityBridgeScreen() {
                 "This page cannot activate or publish a real policy.",
             style = MaterialTheme.typography.bodyMedium
         )
-        if (!isReleasePackage) {
+        if (!isIntegrationTarget) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "This build uses package ${context.packageName}. The companion is paired to ai.antigem, " +
+                    "This build uses package ${context.packageName}. The companion must be paired to ai.antidev, " +
                         "so bridge requests are disabled in this debug build.",
                     modifier = Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.error
@@ -148,7 +148,7 @@ internal fun SecurityBridgeScreen() {
                 status = "Waiting for the companion key inspection result…"
                 launcher.launch(Intent().setClassName(BRIDGE_PACKAGE, BRIDGE_ACTIVITY).setAction(ACTION_GET_KEY_INFO))
             },
-            enabled = isReleasePackage && pendingAction == "none",
+            enabled = isIntegrationTarget && pendingAction == "none",
             modifier = Modifier.fillMaxWidth()
         ) { Text("Inspect owner key") }
         Button(
@@ -168,7 +168,7 @@ internal fun SecurityBridgeScreen() {
                     .putExtra(EXTRA_POLICY_VERSION, version)
                 launcher.launch(intent)
             },
-            enabled = isReleasePackage && pendingAction == "none",
+            enabled = isIntegrationTarget && pendingAction == "none",
             modifier = Modifier.fillMaxWidth()
         ) { Text("Run owner-approved signing test") }
     }
