@@ -1,6 +1,6 @@
 package ai.antigem.data.security
 
-import android.util.Base64
+import org.bouncycastle.util.encoders.Base64
 import java.security.AlgorithmParameters
 import java.security.KeyFactory
 import java.security.MessageDigest
@@ -21,7 +21,7 @@ internal object OwnerKeyTrustRules {
         require(securityLevel == "tee" || securityLevel == "strongbox") { "owner_key_not_hardware_backed" }
         require(publicKeyPem.length in 1..4096) { "owner_public_key_pem_size_invalid" }
         val match = PEM.matchEntire(publicKeyPem.trim()) ?: throw IllegalArgumentException("owner_public_key_pem_invalid")
-        val der = Base64.decode(match.groupValues[1].replace(Regex("\\s"), ""), Base64.DEFAULT)
+        val der = Base64.decode(match.groupValues[1].replace(Regex("\\s"), ""))
         val publicKey = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(der)) as ECPublicKey
         val parameters = AlgorithmParameters.getInstance("EC").apply { init(ECGenParameterSpec("secp256r1")) }
             .getParameterSpec(java.security.spec.ECParameterSpec::class.java)
