@@ -1,7 +1,11 @@
 package ai.antigem.ui.settings
 
+import ai.antigem.data.security.OwnerKeyTrustStore
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,21 +40,39 @@ private const val EXTRA_PAYLOAD_BASE64 = "policy_payload_base64"
 private const val EXTRA_POLICY_DIGEST = "policy_digest"
 private const val EXTRA_POLICY_VERSION = "policy_version"
 
+// SHA-256 certificate digest verified from the locally built companion APK (debug identity).
+private const val BRIDGE_CERT_SHA256 = "fcb0f7152826a3c8def70fd532554a9bc25aed26a5bd61c2f08272d42444c6b3"
+
 /**
- * AntiGem → Security Bridge. This screen only requests key metadata or signs a short-lived, fixed smoke-test
- * payload. It never submits a live policy or changes the Policy Engine's active policy.
+ * AntiGem → Security Bridge. The companion certificate and owner key must both be trusted before
+ * the smoke-test signing operation is enabled. No live policy is submitted or activated here.
  */
 @Composable
 internal fun SecurityBridgeScreen() {
     val context = LocalContext.current
     val isIntegrationTarget = context.packageName == "ai.antidev"
+    val trustStore = remember(context) { OwnerKeyTrustStore(context) }
     var pendingAction by remember { mutableStateOf("none") }
     var status by remember { mutableStateOf("Not checked yet.") }
     var keyDetails by remember { mutableStateOf<String?>(null) }
     var pendingPayload by remember { mutableStateOf<ByteArray?>(null) }
     var pendingDigest by remember { mutableStateOf<String?>(null) }
+    var ownerKeyId by remember { mutableStateOf<String?>(null) }
+    var ownerPublicPem by remember { mutableStateOf<String?>(null) }
+    var ownerAlgorithm by remember { mutableStateOf<String?>(null) }
+    var ownerSecurityLevel by remember { mutableStateOf<String?>(null) }
+    var keyTrusted by remember { mutableStateOf(false) }
+    var keyRevoked by remember { mutableStateOf(false) }
+    var rotationBlocked by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (!hasTrustedBridgeCertificate(context)) {
+            status = "Rejected: the installed companion signing certificate does not match the pinned development companion."
+            pendingPayload = null
+            pendingDigest = null
+            pendingAction = "none"
+            return@rememberLauncherForActivityResult
+        }
         if (result.resultCode != Activity.RESULT_OK) {
             val reason = result.data?.getStringExtra("error") ?: "Request cancelled or rejected."
             status = "Not approved: $reason"
@@ -83,11 +105,30 @@ internal fun SecurityBridgeScreen() {
             return@rememberLauncherForActivityResult
         }
 
-        keyDetails = "Key: $keyId\nSecurity: $securityLevel\nAlgorithm: $algorithm"
+        ownerKeyId = keyId
+        ownerPublicPem = publicPem
+        ownerAlgorithm = algorithm
+        ownerSecurityLevel = securityLevel
+        keyTrusted = runCatching {
+            trustStore.matches(keyId, publicPem, algorithm, securityLevel)
+        }.getOrDefault(false)
+        val fingerprint = MessageDigest.getInstance("SHA-256")
+            .digest(publicPem.toByteArray(Charsets.UTF_8)).toHex()
+        val storedKey = runCatching { trustStore.current() }.getOrNull()
+        keyRevoked = storedKey?.let { it.fingerprint == fingerprint && it.revoked } == true
+        rotationBlocked = storedKey != null && !storedKey.revoked && storedKey.fingerprint != fingerprint
+        keyDetails = "Key: $keyId\nFingerprint: $fingerprint\nSecurity: $securityLevel\nAlgorithm: $algorithm"
+
         if (pendingAction == "inspect") {
-            status = "Key metadata received and hardware security level confirmed."
+            status = when {
+                keyTrusted -> "Owner key matches the locally pinned, non-revoked key."
+                keyRevoked -> "This owner key has been revoked on this device. It cannot be trusted again."
+                rotationBlocked -> "A different owner key is already trusted. Revoke it explicitly before enrolling this replacement key."
+                else -> "Key metadata received, but this owner key is not trusted yet. Review the fingerprint and explicitly trust it below."
+            }
         } else if (pendingAction == "sign") {
             try {
+                if (!keyTrusted) throw SecurityException("The returned owner key is not the locally trusted key.")
                 val expectedDigest = pendingDigest
                 val returnedDigest = data.getStringExtra("policy_digest")
                 val signatureText = data.getStringExtra("signature_base64")
@@ -109,7 +150,7 @@ internal fun SecurityBridgeScreen() {
                 if (!verifier.verify(signatureBytes)) {
                     throw SecurityException("ECDSA signature verification failed.")
                 }
-                status = "PASS — owner-approved test signature verified locally. No live policy was changed."
+                status = "PASS — owner-approved test signature verified against the pinned owner key. No live policy was changed."
             } catch (error: Exception) {
                 status = "FAIL — ${error.message ?: error.javaClass.simpleName}"
             } finally {
@@ -126,15 +167,15 @@ internal fun SecurityBridgeScreen() {
     ) {
         Text("AntiGem Security Bridge", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Inspect the paired owner's hardware-backed key and run a harmless signing test. " +
+            "The companion app certificate and hardware-backed owner key must both be trusted before a signing test. " +
                 "This page cannot activate or publish a real policy.",
             style = MaterialTheme.typography.bodyMedium
         )
         if (!isIntegrationTarget) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "This build uses package ${context.packageName}. The companion must be paired to ai.antidev, " +
-                        "so bridge requests are disabled in this debug build.",
+                    "This build uses package ${context.packageName}. The development bridge is paired to ai.antidev, " +
+                        "so bridge requests are disabled in this build.",
                     modifier = Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.error
                 )
@@ -144,15 +185,104 @@ internal fun SecurityBridgeScreen() {
         Text(status, style = MaterialTheme.typography.bodyMedium)
         OutlinedButton(
             onClick = {
+                if (!hasTrustedBridgeCertificate(context)) {
+                    status = "Blocked: companion is missing or its signing certificate is not the pinned development identity."
+                    return@OutlinedButton
+                }
                 pendingAction = "inspect"
                 status = "Waiting for the companion key inspection result…"
-                launcher.launch(Intent().setClassName(BRIDGE_PACKAGE, BRIDGE_ACTIVITY).setAction(ACTION_GET_KEY_INFO))
+                runCatching {
+                    launcher.launch(Intent().setClassName(BRIDGE_PACKAGE, BRIDGE_ACTIVITY).setAction(ACTION_GET_KEY_INFO))
+                }.onFailure {
+                    pendingAction = "none"
+                    status = "Could not open the pinned companion: ${it.javaClass.simpleName}"
+                }
             },
             enabled = isIntegrationTarget && pendingAction == "none",
             modifier = Modifier.fillMaxWidth()
         ) { Text("Inspect owner key") }
+
+        if (rotationBlocked) {
+            OutlinedButton(
+                onClick = {
+                    try {
+                        if (trustStore.revokeCurrent()) {
+                            rotationBlocked = false
+                            keyTrusted = false
+                            keyRevoked = false
+                            status = "Previous owner key revoked. Inspect again, then explicitly trust the replacement key."
+                        } else {
+                            status = "The previous owner key could not be revoked."
+                        }
+                    } catch (error: Exception) {
+                        status = "Key rotation blocked safely: " + (error.message ?: error.javaClass.simpleName)
+                    }
+                },
+                enabled = pendingAction == "none",
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Revoke previous owner key before rotation") }
+        }
+
+        if (ownerKeyId != null && ownerPublicPem != null && !keyTrusted && !keyRevoked && !rotationBlocked) {
+            OutlinedButton(
+                onClick = {
+                    try {
+                        trustStore.trust(
+                            ownerKeyId!!,
+                            ownerPublicPem!!,
+                            ownerAlgorithm ?: "",
+                            ownerSecurityLevel ?: ""
+                        )
+                        keyTrusted = true
+                        status = "Owner key pinned in this AntiGem installation's Android Keystore-protected trust store."
+                    } catch (error: Exception) {
+                        status = "Trust enrollment rejected: ${error.message ?: error.javaClass.simpleName}"
+                    }
+                },
+                enabled = isIntegrationTarget && pendingAction == "none",
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Trust this owner key on this device") }
+        }
+
+        if (keyTrusted) {
+            OutlinedButton(
+                onClick = {
+                    try {
+                        if (trustStore.revokeCurrent()) {
+                            keyTrusted = false
+                            keyRevoked = true
+                            status = "Owner key revoked. Signing is now blocked."
+                        } else {
+                            status = "No active owner key was available to revoke."
+                        }
+                    } catch (error: Exception) {
+                        status = "Revocation failed closed: " + (error.message ?: error.javaClass.simpleName)
+                    }
+                },
+                enabled = pendingAction == "none",
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Revoke trusted owner key") }
+        }
+
         Button(
             onClick = {
+                if (!hasTrustedBridgeCertificate(context)) {
+                    status = "Blocked: companion signing certificate is not trusted."
+                    return@Button
+                }
+                val keyId = ownerKeyId
+                val publicPem = ownerPublicPem
+                val algorithm = ownerAlgorithm
+                val securityLevel = ownerSecurityLevel
+                val trusted = runCatching {
+                    keyId != null && publicPem != null && algorithm != null && securityLevel != null &&
+                        trustStore.matches(keyId, publicPem, algorithm, securityLevel)
+                }.getOrDefault(false)
+                if (!trusted) {
+                    keyTrusted = false
+                    status = "Blocked: inspect and explicitly trust the owner key before requesting a signature."
+                    return@Button
+                }
                 val version = "bridge-smoke-test-v1"
                 val expiresAt = Instant.ofEpochMilli(System.currentTimeMillis() + 5 * 60_000L).toString()
                 val payload = """{"expiresAt":"$expiresAt","version":"$version"}""".toByteArray(Charsets.UTF_8)
@@ -166,7 +296,12 @@ internal fun SecurityBridgeScreen() {
                     .putExtra(EXTRA_PAYLOAD_BASE64, Base64.encodeToString(payload, Base64.NO_WRAP))
                     .putExtra(EXTRA_POLICY_DIGEST, digest)
                     .putExtra(EXTRA_POLICY_VERSION, version)
-                launcher.launch(intent)
+                runCatching { launcher.launch(intent) }.onFailure {
+                    pendingPayload = null
+                    pendingDigest = null
+                    pendingAction = "none"
+                    status = "Could not start signing request: ${it.javaClass.simpleName}"
+                }
             },
             enabled = isIntegrationTarget && pendingAction == "none",
             modifier = Modifier.fillMaxWidth()
@@ -174,5 +309,25 @@ internal fun SecurityBridgeScreen() {
     }
 }
 
+@Suppress("DEPRECATION")
+private fun hasTrustedBridgeCertificate(context: Context): Boolean = runCatching {
+    val packageManager = context.packageManager
+    @Suppress("DEPRECATION")
+    val info = if (Build.VERSION.SDK_INT >= 33) {
+        packageManager.getPackageInfo(
+            BRIDGE_PACKAGE,
+            PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())
+        )
+    } else {
+        packageManager.getPackageInfo(BRIDGE_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
+    }
+    val signatures = if (Build.VERSION.SDK_INT >= 28) {
+        info.signingInfo?.apkContentsSigners
+    } else {
+        info.signatures
+    } ?: return@runCatching false
+    if (signatures.size != 1) return@runCatching false
+    MessageDigest.getInstance("SHA-256").digest(signatures[0].toByteArray()).toHex() == BRIDGE_CERT_SHA256
+}.getOrDefault(false)
 
-private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it.toInt() and 0xff) }
