@@ -1,6 +1,9 @@
 name: AntiGem integration build
 
 on:
+  push:
+    branches:
+      - antigem-security-bridge-integration
   workflow_dispatch:
   pull_request:
     paths:
