@@ -1,0 +1,6 @@
+{"method":"turn/started","params":{"threadId":"thread-fixture","turn":{"id":"review-root","status":"inProgress","startedAt":1730000010}}}
+{"method":"turn/started","params":{"threadId":"thread-fixture","turn":{"id":"review-inner","rootTurnId":"review-root","status":"inProgress","startedAt":1730000010}}}
+{"method":"item/started","params":{"threadId":"thread-fixture","turnId":"review-inner","item":{"id":"review-user","type":"userMessage","content":[{"type":"text","text":"Check 2 + 2"}]}}}
+{"method":"item/started","params":{"threadId":"thread-fixture","turnId":"review-inner","item":{"id":"review-agent","type":"agentMessage"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"thread-fixture","turnId":"review-inner","itemId":"review-agent","delta":"Yes, 2 + 2 = 4."}}
+{"method":"turn/completed","params":{"threadId":"thread-fixture","turn":{"id":"review-root","status":"completed","completedAt":1730000011,"durationMs":900}}}

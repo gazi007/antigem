@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Replays real Codex app-server traffic (recorded from codex-cli 0.167 on a live account) through [CodexTranscript]:
+ * Replays deterministic Codex app-server protocol fixtures through [CodexTranscript]:
  * the model of each reply, its token card, the thinking block, a chat reopened from history, and a review.
  */
 class CodexTranscriptTest {
