@@ -32,8 +32,18 @@ internal object OwnerKeyTrustRules {
         val expectedId = "antigem-owner-p256-" +
             MessageDigest.getInstance("SHA-256").digest(publicKey.encoded).take(12).joinToString("") { "%02x".format(it.toInt() and 0xff) }
         require(expectedId == keyId) { "owner_key_id_mismatch" }
+        // Fingerprint the canonical SubjectPublicKeyInfo DER, not PEM formatting.
         val fingerprint = MessageDigest.getInstance("SHA-256")
-            .digest(publicKeyPem.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            .digest(publicKey.encoded).joinToString("") { "%02x".format(it.toInt() and 0xff) }
         return ValidatedOwnerKey(fingerprint)
+    }
+
+    fun validateRevocationState(fingerprint: String, revoked: Boolean, history: List<String>) {
+        require(fingerprint.matches(Regex("[a-f0-9]{64}"))) { "owner_trust_fingerprint_invalid" }
+        if (revoked) {
+            require(fingerprint in history) { "owner_trust_revocation_state_mismatch" }
+        } else {
+            require(fingerprint !in history) { "owner_trust_active_key_is_revoked" }
+        }
     }
 }

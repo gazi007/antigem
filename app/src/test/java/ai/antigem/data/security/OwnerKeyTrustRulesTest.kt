@@ -20,8 +20,27 @@ class OwnerKeyTrustRulesTest {
             MessageDigest.getInstance("SHA-256").digest(publicKey.encoded).take(12)
                 .joinToString("") { "%02x".format(it.toInt() and 0xff) }
         val fingerprint = MessageDigest.getInstance("SHA-256")
-            .digest(pem.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            .digest(publicKey.encoded).joinToString("") { "%02x".format(it.toInt() and 0xff) }
         return Triple(id, pem, fingerprint)
+    }
+
+
+    @Test fun fingerprintIsStableAcrossPemWhitespaceFormatting() {
+        val (id, pem, fingerprint) = ownerKey()
+        val compact = pem.replace("\n", "")
+        assertEquals(fingerprint, OwnerKeyTrustRules.validate(id, compact, "SHA256withECDSA", "tee").fingerprint)
+    }
+
+    @Test fun revocationHistoryAndActiveStateMustAgree() {
+        val fingerprint = "a".repeat(64)
+        OwnerKeyTrustRules.validateRevocationState(fingerprint, false, emptyList())
+        OwnerKeyTrustRules.validateRevocationState(fingerprint, true, listOf(fingerprint))
+        assertThrows(IllegalArgumentException::class.java) {
+            OwnerKeyTrustRules.validateRevocationState(fingerprint, false, listOf(fingerprint))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            OwnerKeyTrustRules.validateRevocationState(fingerprint, true, emptyList())
+        }
     }
 
     @Test fun acceptsHardwareBackedP256AndMatchesCompanionKeyIdFormat() {

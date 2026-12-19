@@ -1,5 +1,6 @@
 package ai.antigem.ui.settings
 
+import ai.antigem.data.security.OwnerKeyTrustRules
 import ai.antigem.data.security.OwnerKeyTrustStore
 import android.app.Activity
 import android.content.Context
@@ -112,8 +113,15 @@ internal fun SecurityBridgeScreen() {
         keyTrusted = runCatching {
             trustStore.matches(keyId, publicPem, algorithm, securityLevel)
         }.getOrDefault(false)
-        val fingerprint = MessageDigest.getInstance("SHA-256")
-            .digest(publicPem.toByteArray(Charsets.UTF_8)).toHex()
+        val fingerprint = runCatching {
+            OwnerKeyTrustRules.validate(keyId, publicPem, algorithm, securityLevel).fingerprint
+        }.getOrElse {
+            status = "Rejected: owner public key validation failed."
+            pendingPayload = null
+            pendingDigest = null
+            pendingAction = "none"
+            return@rememberLauncherForActivityResult
+        }
         val storedKey = runCatching { trustStore.current() }.getOrNull()
         keyRevoked = storedKey?.let { it.fingerprint == fingerprint && it.revoked } == true
         rotationBlocked = storedKey != null && !storedKey.revoked && storedKey.fingerprint != fingerprint

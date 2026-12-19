@@ -154,9 +154,7 @@ class OwnerKeyTrustStore(context: Context) {
             require(revokedFingerprints.all { it.matches(Regex("[a-f0-9]{64}")) }) {
                 "owner_trust_revocation_list_invalid"
             }
-            if (record.revoked) require(record.fingerprint in revokedFingerprints) {
-                "owner_trust_revocation_state_mismatch"
-            }
+            OwnerKeyTrustRules.validateRevocationState(record.fingerprint, record.revoked, revokedFingerprints)
             require(input.available() == 0) { "owner_trust_record_trailing_data" }
             val validated = OwnerKeyTrustRules.validate(record.keyId, record.publicKeyPem, record.algorithm, record.securityLevel)
             require(validated.fingerprint == record.fingerprint) { "owner_trust_fingerprint_mismatch" }
