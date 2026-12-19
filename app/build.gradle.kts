@@ -111,6 +111,12 @@ plugins {
 val targetAbi = (findProperty("abi") as String?)?.trim()?.ifEmpty { null } ?: "arm64"
 require(targetAbi == "arm64" || targetAbi == "x86_64") { "-Pabi must be arm64 or x86_64, not $targetAbi" }
 val isX86 = targetAbi == "x86_64"
+val parallelDevAppId = (findProperty("parallelDevAppId") as String?)?.trim()?.ifEmpty { null }
+parallelDevAppId?.let { appId ->
+    if (appId.length != "com.termux".length || !Regex("[A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+").matches(appId)) {
+        throw GradleException("parallelDevAppId must be a valid Android application ID with the same length as com.termux (10 characters): ${appId}")
+    }
+}
 
 // The rooted Ubuntu chroot runs a Linux build of the bridge (~4 MB), so the normal arm64 release leaves it out and the
 // chroot one carries it: `-Pchroot=true` (AntiGem-v<version>-chroot.apk). The x86_64 APK always has it (there is one
