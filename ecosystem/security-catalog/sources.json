@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "security.darkfly",
+      "name": "DarkFly-Tool",
+      "kind": "local_catalog",
+      "repository": "https://github.com/REBLOX01/DarkFly-Tool",
+      "catalog_file": "/mnt/termux300/termux/home/Projects/DarkFly-Tool/darkfly/catalog.json",
+      "enabled": true
+    },
+    {
+      "id": "security.alhacking",
+      "name": "ALHacking",
+      "kind": "local_manifest",
+      "repository": "https://github.com/4lbH4cker/ALHacking",
+      "catalog_file": "./alhacking.tools.json",
+      "enabled": true
+    },
+    {
+      "id": "security.darkfly_git",
+      "name": "DarkFly Git security collection",
+      "kind": "local_catalog",
+      "repository": "local://Projects/darkfly-git",
+      "catalog_file": "./darkfly-git.tools.json",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "source_id": "security.darkfly_git",
+  "tools": [
+    {
+      "id": "darkflygit.aircrack-ng",
+      "name": "Aircrack-ng",
+      "source": "https://github.com/aircrack-ng/aircrack-ng",
+      "categories": [
+        "wireless-security",
+        "network-analysis"
+      ],
+      "risk": "dual_use",
+      "description": "Wireless network auditing suite.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/aircrack-ng",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.dnsenum",
+      "name": "dnsenum",
+      "source": "https://github.com/fwaeytens/dnsenum.git",
+      "categories": [
+        "reconnaissance",
+        "dns-enumeration"
+      ],
+      "risk": "dual_use",
+      "description": "DNS enumeration and infrastructure discovery.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/dnsenum",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.enum4linux-ng",
+      "name": "enum4linux-ng",
+      "source": "https://github.com/cddmp/enum4linux-ng.git",
+      "categories": [
+        "network-enumeration",
+        "smb"
+      ],
+      "risk": "dual_use",
+      "description": "SMB and Windows network enumeration.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/enum4linux-ng",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.gtfobins",
+      "name": "GTFOBins",
+      "source": "https://github.com/GTFOBins/GTFOBins.github.io.git",
+      "categories": [
+        "reference-library",
+        "linux-privilege-escalation"
+      ],
+      "risk": "dual_use",
+      "description": "Curated Unix binary behavior and security reference.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/gtfobins",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.hacktricks",
+      "name": "HackTricks",
+      "source": "https://github.com/HackTricks-wiki/hacktricks.git",
+      "categories": [
+        "reference-library",
+        "security-research"
+      ],
+      "risk": "dual_use",
+      "description": "Security testing and assessment knowledge base.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/hacktricks",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.hashcat",
+      "name": "Hashcat",
+      "source": "https://github.com/hashcat/hashcat",
+      "categories": [
+        "password-auditing",
+        "hash-recovery"
+      ],
+      "risk": "dual_use",
+      "description": "Password hash recovery and auditing platform.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/hashcat",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.john",
+      "name": "John the Ripper",
+      "source": "https://github.com/openwall/john.git",
+      "categories": [
+        "password-auditing",
+        "hash-recovery"
+      ],
+      "risk": "dual_use",
+      "description": "Password security auditing and hash recovery suite.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/john",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.masscan",
+      "name": "Masscan",
+      "source": "https://github.com/robertdavidgraham/masscan.git",
+      "categories": [
+        "network-scanning",
+        "reconnaissance"
+      ],
+      "risk": "dual_use",
+      "description": "High-speed TCP port scanner.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/masscan",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.metasploit-framework",
+      "name": "Metasploit Framework",
+      "source": "https://github.com/rapid7/metasploit-framework.git",
+      "categories": [
+        "penetration-testing",
+        "exploit-validation"
+      ],
+      "risk": "dual_use",
+      "description": "Modular penetration-testing and exploit-validation framework.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/metasploit-framework",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.nikto",
+      "name": "Nikto",
+      "source": "https://github.com/sullo/nikto.git",
+      "categories": [
+        "web-security",
+        "vulnerability-scanning"
+      ],
+      "risk": "dual_use",
+      "description": "Web server security scanner.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/nikto",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.payloadsallthethings",
+      "name": "PayloadsAllTheThings",
+      "source": "https://github.com/swisskyrepo/PayloadsAllTheThings.git",
+      "categories": [
+        "reference-library",
+        "web-security"
+      ],
+      "risk": "dual_use",
+      "description": "Web application security payload and technique reference library.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/payloadsallthethings",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.responder",
+      "name": "Responder",
+      "source": "https://github.com/lgandx/Responder.git",
+      "categories": [
+        "network-security",
+        "protocol-analysis"
+      ],
+      "risk": "dual_use",
+      "description": "LLMNR, NBT-NS and mDNS protocol assessment utility.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/responder",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.searchsploit",
+      "name": "Exploit Database / SearchSploit",
+      "source": "https://gitlab.com/exploit-database/exploitdb.git",
+      "categories": [
+        "vulnerability-research",
+        "exploit-reference"
+      ],
+      "risk": "dual_use",
+      "description": "Local searchable copy of the Exploit Database.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/searchsploit",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.seclists",
+      "name": "SecLists",
+      "source": "https://github.com/danielmiessler/SecLists.git",
+      "categories": [
+        "reference-library",
+        "security-testing-data"
+      ],
+      "risk": "dual_use",
+      "description": "Security testing lists for discovery, fuzzing and assessment.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/seclists",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.sqlmap",
+      "name": "sqlmap",
+      "source": "https://github.com/sqlmapproject/sqlmap.git",
+      "categories": [
+        "web-security",
+        "sql-injection-testing"
+      ],
+      "risk": "dual_use",
+      "description": "SQL injection detection and database security assessment tool.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/sqlmap",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.wpscan",
+      "name": "WPScan",
+      "source": "https://github.com/wpscanteam/wpscan.git",
+      "categories": [
+        "web-security",
+        "wordpress-assessment"
+      ],
+      "risk": "dual_use",
+      "description": "WordPress security scanner.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/wpscan",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    },
+    {
+      "id": "darkflygit.xsstrike",
+      "name": "XSStrike",
+      "source": "https://github.com/s0md3v/XSStrike.git",
+      "categories": [
+        "web-security",
+        "xss-assessment"
+      ],
+      "risk": "dual_use",
+      "description": "Cross-site scripting detection and assessment suite.",
+      "local_path": "/mnt/termux300/termux/home/Projects/darkfly-git/xsstrike",
+      "presence": "directory_and_git_remote_verified",
+      "compatibility": "not_yet_assessed",
+      "execution_state": "not_assessed"
+    }
+  ]
+}

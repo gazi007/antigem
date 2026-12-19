@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "source_id": "security.alhacking",
+  "tools": [
+    {
+      "id": "zphisher",
+      "name": "zphisher",
+      "source": "https://github.com/htr-tech/zphisher",
+      "categories": [
+        "social-engineering",
+        "web-security"
+      ],
+      "risk": "high_risk",
+      "description": "Phishing framework referenced by ALHacking menu.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/zphisher",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "camphish",
+      "name": "CamPhish",
+      "source": "https://github.com/techchipnet/CamPhish",
+      "categories": [
+        "social-engineering",
+        "camera-privacy"
+      ],
+      "risk": "high_risk",
+      "description": "Camera-access social-engineering tool referenced by ALHacking.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/CamPhish",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "subscan",
+      "name": "Subscan",
+      "source": "https://github.com/zidansec/subscan",
+      "categories": [
+        "reconnaissance",
+        "subdomain-enumeration"
+      ],
+      "risk": "dual_use",
+      "description": "Subdomain reconnaissance utility.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/subscan",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "fast-mail-bomber",
+      "name": "Fast Mail Bomber",
+      "source": "https://github.com/juzeon/fast-mail-bomber",
+      "categories": [
+        "email-automation"
+      ],
+      "risk": "high_risk",
+      "description": "Bulk email-bombing utility.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/fast-mail-bomber",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "ddos-ripper",
+      "name": "DDoS-Ripper",
+      "source": "https://github.com/palahsu/DDoS-Ripper",
+      "categories": [
+        "network-disruption"
+      ],
+      "risk": "high_risk",
+      "description": "Denial-of-service traffic tool.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/DDoS-Ripper",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "track-ip",
+      "name": "Track-IP",
+      "source": "https://github.com/htr-tech/track-ip",
+      "categories": [
+        "osint",
+        "ip-intelligence"
+      ],
+      "risk": "dual_use",
+      "description": "IP information and geolocation lookup utility.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/track-ip",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "dorks-eye",
+      "name": "dorks-eye",
+      "source": "https://github.com/BullsEye0/dorks-eye",
+      "categories": [
+        "osint",
+        "search-reconnaissance"
+      ],
+      "risk": "dual_use",
+      "description": "Search-engine dorking and reconnaissance utility.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/dorks-eye",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "hackerpro",
+      "name": "HackerPro",
+      "source": "https://github.com/jaykali/hackerpro",
+      "categories": [
+        "security-toolkit"
+      ],
+      "risk": "unreviewed",
+      "description": "Legacy multi-purpose security toolkit; individual modules require review.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/hackerpro",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "red-hawk",
+      "name": "RED_HAWK",
+      "source": "https://github.com/Tuhinshubhra/RED_HAWK",
+      "categories": [
+        "web-security",
+        "reconnaissance"
+      ],
+      "risk": "dual_use",
+      "description": "Web reconnaissance and assessment toolkit.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/RED_HAWK",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "tigervirus",
+      "name": "TigerVirus",
+      "source": "https://github.com/Devil-Tigers/TigerVirus",
+      "categories": [
+        "malware-simulation"
+      ],
+      "risk": "high_risk",
+      "description": "Virus-themed payload/tool project referenced by ALHacking.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/TigerVirus",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "info-site",
+      "name": "Info-Site",
+      "source": "https://github.com/king-hacking/info-site",
+      "categories": [
+        "information-gathering"
+      ],
+      "risk": "unreviewed",
+      "description": "Information-gathering utility; implementation requires review.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/info-site",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "badmod",
+      "name": "BadMod",
+      "source": "https://github.com/MrSqar-Ye/BadMod",
+      "categories": [
+        "web-security"
+      ],
+      "risk": "unreviewed",
+      "description": "Legacy web-security toolkit; individual modules require review.",
+      "presence": "menu_reference_only"
+    },
+    {
+      "id": "facebash",
+      "name": "Facebash",
+      "source": "https://github.com/fu8uk1/facebash",
+      "categories": [
+        "social-engineering",
+        "account-security"
+      ],
+      "risk": "high_risk",
+      "description": "Legacy account-targeting utility referenced by ALHacking.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/facebash",
+      "presence": "directory_path_expected"
+    },
+    {
+      "id": "darkarmy",
+      "name": "DARKARMY",
+      "source": "https://github.com/D4RK-4RMY/DARKARMY",
+      "categories": [
+        "security-toolkit"
+      ],
+      "risk": "unreviewed",
+      "description": "Legacy multi-purpose toolkit; individual modules require review.",
+      "presence": "menu_reference_only"
+    },
+    {
+      "id": "auto-tor-ip-changer",
+      "name": "Auto Tor IP Changer",
+      "source": "https://github.com/FDX100/Auto_Tor_IP_changer",
+      "categories": [
+        "privacy",
+        "networking"
+      ],
+      "risk": "dual_use",
+      "description": "Tor-based IP rotation utility.",
+      "local_path": "/mnt/termux300/termux/home/Projects/ALHacking/Tools/Auto_Tor_IP_changer",
+      "presence": "directory_path_expected"
+    }
+  ]
+}
