@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "registry_status": "scaffold_only",
+  "created_for": "additive-antigem-ecosystem",
+  "components": [
+    {
+      "id": "core.antigem",
+      "kind": "core",
+      "state": "existing_external",
+      "preservation": "immutable_by_default"
+    },
+    {
+      "id": "policy.engine",
+      "kind": "policy",
+      "state": "source_present_unvalidated",
+      "authority": "owner_controlled_global_policy"
+    },
+    {
+      "id": "provider.freellmapi",
+      "kind": "provider",
+      "state": "source_present_unvalidated"
+    },
+    {
+      "id": "context.billion",
+      "kind": "context",
+      "state": "source_present_unvalidated"
+    },
+    {
+      "id": "agent.orchestrator",
+      "kind": "agent_platform",
+      "state": "planned"
+    },
+    {
+      "id": "ai.darkgpt",
+      "kind": "ai_application",
+      "state": "partial_source_present_unvalidated"
+    },
+    {
+      "id": "workspace.hacking",
+      "kind": "workspace",
+      "state": "inventory_incomplete"
+    },
+    {
+      "id": "discovery.engine",
+      "kind": "discovery",
+      "state": "source_present_unvalidated",
+      "scope": "Termux packages, PATH executables, model files and Ollama manifests"
+    },
+    {
+      "id": "runtime.debian",
+      "kind": "linux_runtime",
+      "state": "installed_proot_unvalidated"
+    },
+    {
+      "id": "runtime.kali",
+      "kind": "linux_runtime",
+      "state": "installed_proot_unvalidated"
+    },
+    {
+      "id": "storage.manager",
+      "kind": "storage",
+      "state": "existing_layout_unvalidated"
+    },
+    {
+      "id": "health.monitor",
+      "kind": "operations",
+      "state": "planned"
+    },
+    {
+      "id": "backup.manager",
+      "kind": "recovery",
+      "state": "existing_artifacts_unverified"
+    },
+    {
+      "id": "security.android-companion",
+      "kind": "integration",
+      "state": "source_present_unvalidated",
+      "references": [
+        "policy.engine"
+      ]
+    },
+    {
+      "id": "integration.registry",
+      "kind": "integration",
+      "state": "scaffold_only"
+    },
+    {
+      "id": "termux.capability-discovery",
+      "kind": "integration",
+      "state": "source_present_unvalidated",
+      "scope": "read-only inventory of installed packages, executable commands and local model artifacts",
+      "preservation": "read_only_no_install_remove_or_execute"
+    },
+    {
+      "id": "termux.android-bridge",
+      "kind": "integration",
+      "state": "source_present_unvalidated",
+      "scope": "AntiGem opt-in Android RUN_COMMAND client for the separately installed Termux app",
+      "preservation": "no_shell_execution_except_fixed_read_only_inventory"
+    }
+  ],
+  "state_definitions": {
+    "planned": "Designed but not implemented",
+    "source_present_unvalidated": "Local source exists; runtime and compatibility not verified",
+    "partial_source_present_unvalidated": "Some source exists; completeness and runtime not verified",
+    "installed_proot_unvalidated": "Root filesystem exists; package health and usability not verified",
+    "existing_external": "Existing application is outside this workspace and must be preserved",
+    "inventory_incomplete": "Some tools are present; recursive discovery and classification remain incomplete",
+    "existing_layout_unvalidated": "Paths exist; integrity and full mount behavior remain to be verified",
+    "existing_artifacts_unverified": "Backup artifacts exist; integrity and restore have not been tested",
+    "scaffold_only": "Registry/documentation only; no executable service"
+  }
+}

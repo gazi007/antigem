@@ -89,3 +89,7 @@ chat_issue.md
 /antigem_website/
 /my_website/
 /website/
+
+# AntiGem ecosystem control-plane runtime state and local build outputs
+ecosystem/.state/
+ecosystem/android-companion/build/

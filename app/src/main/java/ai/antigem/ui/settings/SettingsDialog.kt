@@ -1785,6 +1785,8 @@ private fun TermuxApiSubScreen(cardBg: Color, cardBorder: BorderStroke) {
             }
         }
 
+        SharedTermuxIntegrationCard(cardBg, cardBorder)
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
