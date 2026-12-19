@@ -51,7 +51,7 @@ private const val BRIDGE_CERT_SHA256 = "fcb0f7152826a3c8def70fd532554a9bc25aed26
 @Composable
 internal fun SecurityBridgeScreen() {
     val context = LocalContext.current
-    val isIntegrationTarget = context.packageName == "ai.antidev"
+    val isIntegrationTarget = context.packageName in setOf("ai.antidev", "ai.antide2")
     val trustStore = remember(context) { OwnerKeyTrustStore(context) }
     var pendingAction by remember { mutableStateOf("none") }
     var status by remember { mutableStateOf("Not checked yet.") }
@@ -182,8 +182,8 @@ internal fun SecurityBridgeScreen() {
         if (!isIntegrationTarget) {
             Card(Modifier.fillMaxWidth()) {
                 Text(
-                    "This build uses package ${context.packageName}. The development bridge is paired to ai.antidev, " +
-                        "so bridge requests are disabled in this build.",
+                    "This build uses package ${context.packageName}. The development companion supports explicitly paired ai.antidev and ai.antide2 builds only. " +
+                        "Production ai.antigem remains disabled until a separately release-signed companion and production certificate pin are provisioned.",
                     modifier = Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.error
                 )
