@@ -38,7 +38,7 @@ jobs:
       - name: Verify Gradle wrapper distribution and checksum
         run: ./gradlew --version --no-daemon
       - name: Run JVM unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace --info
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace --info --write-locks --write-verification-metadata sha256
       - name: Upload JVM test reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -47,6 +47,16 @@ jobs:
           path: |
             app/build/test-results/testDebugUnitTest/**
             app/build/reports/tests/testDebugUnitTest/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload generated dependency locks and verification metadata
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase3-dependency-integrity-seed
+          path: |
+            **/gradle.lockfile
+            gradle/verification-metadata.xml
           if-no-files-found: warn
           retention-days: 7
 
