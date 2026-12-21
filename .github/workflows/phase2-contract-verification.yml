@@ -94,7 +94,10 @@ jobs:
           ajv.compile(policySchema);
           const fixture = JSON.parse(fs.readFileSync('app/src/test/resources/execution/execution-request-v1.json', 'utf8'));
           const request = JSON.parse(fixture.requestJson);
-          const validate = ajv.compile(executionSchema);
-          if (!validate(request)) { console.error(validate.errors); process.exit(1); }
-          console.log('Both schemas compile; execution request fixture validates.');
+          const validateExecution = ajv.compile(executionSchema);
+          if (!validateExecution(request)) { console.error(validateExecution.errors); process.exit(1); }
+          const policyFixture = JSON.parse(fs.readFileSync('app/src/test/resources/execution/policy-snapshot-v1.json', 'utf8'));
+          const validatePolicy = ajv.compile(policySchema);
+          if (!validatePolicy(policyFixture)) { console.error(validatePolicy.errors); process.exit(1); }
+          console.log('Both schemas compile; execution request and policy snapshot fixtures validate.');
           NODE
