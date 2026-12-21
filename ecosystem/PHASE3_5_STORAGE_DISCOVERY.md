@@ -59,3 +59,14 @@ The measured non-mounted Termux app-private subdirectories (app textures, WebVie
 ## Phase status
 
 Phase 3.5 discovery is in progress. The key finding is that Termux HOME/PREFIX are already on the shared filesystem; the immediate constraint is shared-filesystem capacity, not unrelocated Termux HOME/PREFIX data.
+
+
+## Debian backup integrity follow-up
+
+Read-only inspection of the existing backup found:
+
+- File size: 144,245,391 bytes.
+- SHA-256: `610223546c6f73314779f9659be7fb03991bd8bca87993c1b74ccad72d6ad647`.
+- `file` identifies a gzip-like stream, but `gzip -t` exits with status 1 and reports `unexpected end of file`.
+
+This archive is therefore not a verified restore source. It was not extracted, repaired, replaced or deleted. Preserve it as-is while searching for another authoritative Debian source or a complete backup. Do not attempt restore from this file until a complete, independently validated archive is available.
