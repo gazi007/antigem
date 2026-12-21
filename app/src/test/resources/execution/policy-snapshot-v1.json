@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "version": "policy-fixture-v1",
+  "expiresAt": "2027-12-31T23:59:59.000Z",
+  "global": {
+    "defaultEffect": "deny",
+    "rules": [
+      {
+        "capability": "terminal.read",
+        "effect": "allow"
+      }
+    ]
+  },
+  "componentRules": [
+    {
+      "capability": "terminal.read",
+      "effect": "allow",
+      "component": "antigem.terminal"
+    }
+  ],
+  "operationRules": [
+    {
+      "capability": "terminal.read",
+      "effect": "approval_required",
+      "component": "antigem.terminal",
+      "operation": "session.read"
+    }
+  ]
+}
