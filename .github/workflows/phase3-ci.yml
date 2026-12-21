@@ -121,3 +121,43 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('Both JSON Schemas compile and their committed fixtures validate.');
           NODE
+
+  commit-dependency-integrity:
+    name: Commit generated dependency locks and checksums
+    needs: [gradle-unit-tests, go-tests, policy-contract-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/antigem-phase3-ci-20261222'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: antigem-phase3-ci-20261222
+      - name: Download dependency integrity seed
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: phase3-dependency-integrity-seed
+          path: ${{ runner.temp }}/dependency-integrity
+      - name: Commit resolved lockfiles and verification metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          find "${{ runner.temp }}/dependency-integrity" -name gradle.lockfile -print0 | while IFS= read -r -d '' file; do
+            rel="${file#${{ runner.temp }}/dependency-integrity/}"
+            mkdir -p "$(dirname "$rel")"
+            cp "$file" "$rel"
+          done
+          if [ -f "${{ runner.temp }}/dependency-integrity/gradle/verification-metadata.xml" ]; then
+            mkdir -p gradle
+            cp "${{ runner.temp }}/dependency-integrity/gradle/verification-metadata.xml" gradle/verification-metadata.xml
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ':(glob)**/gradle.lockfile' gradle/verification-metadata.xml
+          if git diff --cached --quiet; then
+            echo "Dependency integrity files are already current."
+          else
+            git commit -m "build: commit resolved dependency locks and checksums"
+            git push origin HEAD:antigem-phase3-ci-20261222
+          fi
