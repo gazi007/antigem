@@ -70,3 +70,12 @@ Read-only inspection of the existing backup found:
 - `file` identifies a gzip-like stream, but `gzip -t` exits with status 1 and reports `unexpected end of file`.
 
 This archive is therefore not a verified restore source. It was not extracted, repaired, replaced or deleted. Preserve it as-is while searching for another authoritative Debian source or a complete backup. Do not attempt restore from this file until a complete, independently validated archive is available.
+
+
+## Distribution identity confirmation
+
+Read-only `/etc/os-release` inspection confirms:
+
+- Existing Kali tree: Kali GNU/Linux Rolling, version 2026.4.
+- Existing PRoot container: Arch Linux ARM, rolling build.
+- No active Debian rootfs has been positively identified in the inspected locations. The Debian 13 archive described above fails gzip integrity validation; the Robin Debian virtual environment is not a Debian OS rootfs.
