@@ -112,3 +112,14 @@ A bounded size pass measured these sibling directories under `/mnt/termux300/ter
 | `source-review` | 2.2 MiB |
 
 The parent SDK tree measured about 13 GiB. These similarly named trees are candidates for a version/reference comparison, not confirmed duplicates. No archive or SDK directory was removed or changed.
+
+
+### SDK alias and metadata checks
+
+- `android-sdk-arm64-release-20261220` and `android-sdk-arm64-final-20261220` contain symlinks for major components back to `android-sdk-arm64-usable-r28c-20261220`. They are not wholly independent SDK copies; those alias paths may be required by build scripts.
+- The usable-r28c tree contains NDK 27.1 and 28.2, Build Tools 36.0.0 and 37.0.0, and Android platform 37.1.
+- The separate `android-sdk-arm64` tree contains NDK 28.2 and Build Tools 36.0.0/37.0.0, but the expected `source.properties` files at the sampled NDK/build-tools paths were absent. It needs provenance and file-level comparison before any decision.
+- `android-sdk` has a separate Build Tools 37.0.0 tree.
+- Hashing the sampled `source.properties` files in the usable-r28c tree succeeded; corresponding paths in `android-sdk-arm64` were absent. This is not enough evidence to classify either tree as disposable.
+
+Do not remove the release/final alias directories or the separate SDK tree. First identify every `ANDROID_HOME`/Gradle SDK consumer, compare manifests and checksums, and verify that the selected ARM64 SDK still resolves all build tools and NDK versions.
