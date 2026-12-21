@@ -1,6 +1,9 @@
 package ai.antigem.data.execution.contract
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -173,5 +176,15 @@ class ExecutionContractsV1Test {
     fun canonicalRequestDigestIsStableForSameImmutableRequest() {
         val request = request()
         assertEquals(ExecutionRequestJsonV1.digest(request), ExecutionRequestJsonV1.digest(request.copy()))
+    }
+    @Test
+    fun matchesSharedExecutionRequestCanonicalDigestFixture() {
+        val source = requireNotNull(javaClass.getResourceAsStream("/execution/execution-request-v1.json"))
+            .bufferedReader().use { it.readText() }
+        val fixture = Json.parseToJsonElement(source).jsonObject
+        val request = ExecutionRequestJsonV1.decode(fixture.getValue("requestJson").jsonPrimitive.content)
+        assertEquals(fixture.getValue("canonicalJson").jsonPrimitive.content, ExecutionRequestJsonV1.canonicalize(request))
+        assertEquals(fixture.getValue("sha256").jsonPrimitive.content, ExecutionRequestJsonV1.digest(request))
+        assertTrue(ExecutionContractValidatorV1.validateRequest(request, nowEpochMs = 2_000L).isEmpty())
     }
 }
