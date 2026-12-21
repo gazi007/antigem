@@ -211,3 +211,4 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - Added `ExecutionRequestJsonV1` for canonical request/payload SHA-256 digests and strict serialization; request validation now checks that the supplied input digest matches the canonical payload.
 - Request schema version is explicit in serialized requests. Duplicate JSON object-key rejection remains an open Phase 2 parser-hardening item.
 - No tests were executed.
+- Added machine-readable JSON Schemas for execution contracts v1 and policy snapshot v1 under `ecosystem/schemas/`. They are not yet validator-checked or cross-checked against generated Kotlin fixtures.
