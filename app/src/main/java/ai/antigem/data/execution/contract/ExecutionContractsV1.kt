@@ -233,10 +233,10 @@ data class AuditEventV1(
     val actorId: String,
     val componentId: String,
     val operationId: String,
-    val adapterId: String?,
-    val policyVersion: String?,
+    val adapterId: String? = null,
+    val policyVersion: String? = null,
     val eventType: String,
-    val decision: String?,
+    val decision: String? = null,
     val reasonCodes: List<String>,
     val timestampEpochMs: Long,
     val previousEventDigest: String? = null
