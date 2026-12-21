@@ -12,7 +12,7 @@
       }
     },
     "turn-2": {
-      "model": "gpt-5.6-terra",
+      "model": "gpt-5.6-luna",
       "effort": "high",
       "duration_ms": 1300,
       "usage": {
@@ -23,7 +23,7 @@
       }
     },
     "turn-3": {
-      "model": "gpt-5.6-luna",
+      "model": "gpt-6-luna",
       "effort": "medium",
       "duration_ms": 1400,
       "usage": {
@@ -34,7 +34,7 @@
       }
     },
     "turn-4": {
-      "model": "gpt-6-luna",
+      "model": "gpt-5.6-terra",
       "effort": "high",
       "duration_ms": 1500,
       "usage": {
