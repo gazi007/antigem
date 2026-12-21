@@ -188,3 +188,26 @@ Other backup-bearing locations were found but not removed pending explicit confi
 7. Record the final Phase 3.5 acceptance evidence before Phase 4 begins. No format, repartition, mount change, rootfs migration, package install or terminal backend mutation was performed in this follow-up.
 
 Phase 3.5 remains in progress; these findings are discovery evidence, not approval to change storage or enable privileged execution.
+
+
+### SDK consumer-path and partial-duplication follow-up
+
+The only `local.properties` found in the inspected AntiGem worktrees is:
+
+`/mnt/termux300/termux/home/Projects/EcosystemFoundation/upstream/antigem/local.properties`
+
+Its `sdk.dir` points to:
+
+`/data/data/com.termux/files/usr/var/lib/proot-distro/containers/debian13/rootfs/opt/android-sdk`
+
+That Debian-rootfs SDK exists and measures approximately 3.5 GiB. The inspected project declares compile SDK 37.1 and NDK `27.1.12297006`. The separate `android-sdk-arm64-usable-r28c-20261220` tree measures approximately 4.1 GiB and contains the same NDK 27.1, Build Tools 36.0.0/37.0.0 and Android platform 37.1. SHA-256 hashes of the sampled `source.properties` files for those four shared components match between the two SDK trees, but the directory inodes differ: they are independent copies, not symlink aliases.
+
+They are not complete duplicates. The Debian-rootfs SDK also contains Android platforms 37.0 and 37.2, `cmdline-tools/latest`, and its own platform-tools metadata. The usable-r28c tree additionally contains NDK 28.2 but has only platform 37.1 in the inspected platform directory and no `cmdline-tools/latest/source.properties`. The active local `sdk.dir` reference currently targets the Debian-rootfs SDK. Do not delete either SDK or change `local.properties` until every consumer and the platform-tools/cmdline-tools requirements are reconciled. A future consolidation could reuse matching component versions, but it must preserve the side-by-side version rule and be verified before reclaiming space.
+
+### Optional integration package check
+
+- Termux `proot-distro` package is installed at version 5.11.0.
+- Termux `termux-api` package is installed at version 0.60.1; `termux-battery-status`, `termux-location` and `termux-toast` command wrappers are present.
+- Termux:X11 Android app is installed, but the `termux-x11` Termux package and `termux-x11` command were not found in the inspected dpkg database/PATH. This is a later GUI-phase integration, not a reason to install it during Phase 3.5.
+- Termux:Boot Android app is installed; no `termux-boot` dpkg package record was found in the inspected status database.
+- Termux app version and AntiGem's runtime grant for `com.termux.permission.RUN_COMMAND` remain unverified. Do not grant permissions or enable a new execution route automatically.
