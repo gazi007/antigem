@@ -193,3 +193,8 @@ Important limits:
 - Kotlin unit-test source decodes the fixture through the strict request decoder and checks canonical bytes, request digest and payload binding.
 - The Node reference test checks the same request canonical bytes, request digest and payload digest using the JavaScript canonicalizer.
 - This is a shared cross-runtime fixture, but both test suites remain unexecuted on the v172 branch.
+### Contract serialization coverage
+
+- Added test source for strict round-trips of principal/delegation, target, environment, capability request/grant, policy decision, approval ticket, adapter descriptor, execution job, receipt and audit event.
+- Optional nullable/default fields were aligned between Kotlin serialization and JSON Schema; audit metadata fields that may be absent now have explicit null defaults.
+- This increases contract coverage but does not close Phase 2: no tests or schema validator have been run, and production signature verification, durable ticket consumption and gateway enforcement remain later-phase work.
