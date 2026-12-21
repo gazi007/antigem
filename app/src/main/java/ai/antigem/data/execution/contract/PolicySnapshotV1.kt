@@ -53,8 +53,10 @@ object PolicySnapshotJsonV1 {
     fun encode(policy: PolicySnapshotV1): String =
         format.encodeToString(PolicySnapshotV1.serializer(), policy)
 
-    fun decode(source: String): PolicySnapshotV1 =
-        format.decodeFromString(PolicySnapshotV1.serializer(), source)
+    fun decode(source: String): PolicySnapshotV1 {
+        JsonDuplicateKeyGuard.requireNoDuplicateKeys(source)
+        return format.decodeFromString(PolicySnapshotV1.serializer(), source)
+    }
 
     fun canonicalize(policy: PolicySnapshotV1): String =
         PolicyCanonicalJsonV1.canonicalize(format.encodeToJsonElement(PolicySnapshotV1.serializer(), policy))
