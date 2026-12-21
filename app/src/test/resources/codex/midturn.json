@@ -6,6 +6,52 @@
       "params": {
         "threadId": "midturn-thread",
         "turn": {
+          "id": "prior-turn",
+          "status": "inProgress"
+        }
+      }
+    },
+    {
+      "method": "item/started",
+      "params": {
+        "threadId": "midturn-thread",
+        "turnId": "prior-turn",
+        "item": {
+          "id": "prior-user",
+          "type": "userMessage",
+          "content": [
+            {
+              "type": "text",
+              "text": "What is 1 + 1?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "midturn-thread",
+        "turnId": "prior-turn",
+        "itemId": "prior-answer",
+        "delta": "2."
+      }
+    },
+    {
+      "method": "turn/completed",
+      "params": {
+        "threadId": "midturn-thread",
+        "turn": {
+          "id": "prior-turn",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "method": "turn/started",
+      "params": {
+        "threadId": "midturn-thread",
+        "turn": {
           "id": "midturn-1",
           "status": "inProgress"
         }
@@ -57,7 +103,7 @@
       }
     }
   ],
-  "snapshot_after": 3,
+  "snapshot_after": 7,
   "snapshot": [
     {
       "id": "midturn-1",
@@ -72,6 +118,27 @@
               "text": "Explain the result"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "prior-turn",
+      "status": "completed",
+      "items": [
+        {
+          "id": "prior-user",
+          "type": "userMessage",
+          "content": [
+            {
+              "type": "text",
+              "text": "What is 1 + 1?"
+            }
+          ]
+        },
+        {
+          "id": "prior-answer",
+          "type": "agentMessage",
+          "text": "2."
         }
       ]
     }
@@ -95,6 +162,27 @@
           "id": "mid-answer",
           "type": "agentMessage",
           "text": "The result is 42."
+        }
+      ]
+    },
+    {
+      "id": "prior-turn",
+      "status": "completed",
+      "items": [
+        {
+          "id": "prior-user",
+          "type": "userMessage",
+          "content": [
+            {
+              "type": "text",
+              "text": "What is 1 + 1?"
+            }
+          ]
+        },
+        {
+          "id": "prior-answer",
+          "type": "agentMessage",
+          "text": "2."
         }
       ]
     }
