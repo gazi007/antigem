@@ -134,3 +134,18 @@ Declares stable adapter ID/version, source/provenance, supported operation IDs, 
 5. Durable state, transaction boundaries, idempotency and `outcome_unknown` semantics are specified.
 6. Route-specific binding requirements and backward-compatibility adapters are mapped.
 7. Only after design review should Phase 2 implementation be proposed as a separate, explained change batch.
+## Initial Kotlin contract implementation checkpoint
+
+Added on the v172 roadmap branch:
+
+- `app/src/main/java/ai/antigem/data/execution/contract/ExecutionContractsV1.kt` — versioned request, principal claim/delegation, target/environment, capability request/grant, policy decision, approval ticket, adapter descriptor, job, receipt, audit and host-created verified-context models.
+- Structural validators for request expiry/identity/digests, policy-decision validity, required/satisfied capability consistency, exact capability grant scope, request-bound approval ticket fields and signature encoding/length.
+- `app/src/test/java/ai/antigem/data/execution/contract/ExecutionContractsV1Test.kt` — unit-test source for valid/invalid requests, duplicate capabilities, exact ticket binding, ticket expiry, policy decision identity/capability requirements, scoped grants and malformed signature encoding.
+
+Important limits:
+
+- This is contract/model work only. No policy signature verifier, ticket signer, durable nonce-consumption store, gateway dispatch, adapter connection, process isolation or Android UI is implemented.
+- Structural signature checks do not prove cryptographic validity. A trusted verifier must validate the signature against the enrolled owner key and canonical ticket bytes.
+- The ticket validator does not itself consume a ticket. Single-use enforcement requires a durable atomic transaction with the job transition and audit record.
+- No Gradle compile or test run was performed. The tests are source only and remain unverified until an explicitly authorized check is run.
+- No APK build, signing, installation, release, privileged execution or data migration occurred.
