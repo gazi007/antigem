@@ -15,7 +15,7 @@
       "additionalProperties": false,
       "required": ["defaultEffect", "rules"],
       "properties": {
-        "defaultEffect": { "$ref": "#/$defs/effect" },
+        "defaultEffect": { "const": "deny" },
         "rules": { "type": "array", "items": { "$ref": "#/$defs/globalRule" } }
       }
     },
