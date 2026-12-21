@@ -156,3 +156,10 @@ Important limits:
 - Added strict `PolicySnapshotJsonV1` decoding and `PolicySnapshotValidatorV1` checks for schema version, policy version, expiry and global/component/operation rule scope.
 - Added the GW-0A golden-vector test source plus policy expiry and rule-scope validation tests. They have not been run.
 - The canonicalizer explicitly preserves the existing JavaScript schema-v1 format and is not claimed to implement RFC 8785/JCS. Duplicate JSON object-key rejection and full cross-runtime parity still require explicit acceptance evidence.
+### Immutable request digest implementation
+
+- Added `ExecutionRequestJsonV1` for strict serialization/deserialization, schema-v1 canonical request encoding, request SHA-256 and payload SHA-256.
+- `ExecutionRequestV1.schemaVersion` is now explicit rather than silently defaulted, so the wire version is present in canonical request bytes.
+- `validateRequest` recomputes the canonical payload digest and rejects a mismatch before the request can be considered structurally valid.
+- Added test source for payload mutation detection and stable request digest generation. Not executed.
+- Duplicate JSON object-key detection remains an open parser-hardening item; strict unknown-field handling alone does not prove duplicate-key rejection.
