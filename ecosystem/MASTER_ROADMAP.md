@@ -197,3 +197,11 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 4. Discovery coverage is a first-class result: accessible, blocked, unscanned, truncated, verified candidate and runtime-ready must remain distinct states.
 5. CI evidence must identify repository, branch, commit, workflow and exact tasks. A passing test-only run on a donor branch is not a v172 integration pass.
 6. Existing Termux RUN_COMMAND inventory remains a fixed, bounded read-only bridge; it must not be generalized into arbitrary shell execution.
+## Phase 2 implementation checkpoint
+
+- Added `ecosystem/PHASE2_EXECUTION_CONTRACTS.md` with the full versioned contract, lifecycle, signing, trust, crash-safety and route-binding design.
+- Added `data/execution/contract/ExecutionContractsV1.kt` with initial typed Kotlin contract models and structural validators.
+- Added `app/src/test/java/ai/antigem/data/execution/contract/ExecutionContractsV1Test.kt` test source; it has not been executed.
+- No cryptographic ticket verifier/signer, persistent single-use consumption, universal gateway, adapters, or route changes are implemented yet.
+- No compile, test, APK build, install, release, privileged execution or storage migration was performed.
+- Phase 2 remains in progress; contract wire compatibility and source-level review must be completed before gateway implementation.
