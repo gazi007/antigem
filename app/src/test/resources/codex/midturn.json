@@ -1,0 +1,102 @@
+{
+  "thread": "midturn-thread",
+  "events": [
+    {
+      "method": "turn/started",
+      "params": {
+        "threadId": "midturn-thread",
+        "turn": {
+          "id": "midturn-1",
+          "status": "inProgress"
+        }
+      }
+    },
+    {
+      "method": "item/started",
+      "params": {
+        "threadId": "midturn-thread",
+        "turnId": "midturn-1",
+        "item": {
+          "id": "mid-user-1",
+          "type": "userMessage",
+          "content": [
+            {
+              "type": "text",
+              "text": "Explain the result"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "midturn-thread",
+        "turnId": "midturn-1",
+        "itemId": "mid-answer",
+        "delta": "The result is"
+      }
+    },
+    {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "midturn-thread",
+        "turnId": "midturn-1",
+        "itemId": "mid-answer",
+        "delta": " 42."
+      }
+    },
+    {
+      "method": "turn/completed",
+      "params": {
+        "threadId": "midturn-thread",
+        "turn": {
+          "id": "midturn-1",
+          "status": "completed"
+        }
+      }
+    }
+  ],
+  "snapshot_after": 3,
+  "snapshot": [
+    {
+      "id": "midturn-1",
+      "status": "inProgress",
+      "items": [
+        {
+          "id": "mid-user-1",
+          "type": "userMessage",
+          "content": [
+            {
+              "type": "text",
+              "text": "Explain the result"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "final": [
+    {
+      "id": "midturn-1",
+      "status": "completed",
+      "items": [
+        {
+          "id": "mid-user-1",
+          "type": "userMessage",
+          "content": [
+            {
+              "type": "text",
+              "text": "Explain the result"
+            }
+          ]
+        },
+        {
+          "id": "mid-answer",
+          "type": "agentMessage",
+          "text": "The result is 42."
+        }
+      ]
+    }
+  ]
+}
