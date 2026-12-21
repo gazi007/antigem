@@ -149,3 +149,10 @@ Important limits:
 - The ticket validator does not itself consume a ticket. Single-use enforcement requires a durable atomic transaction with the job transition and audit record.
 - No Gradle compile or test run was performed. The tests are source only and remain unverified until an explicitly authorized check is run.
 - No APK build, signing, installation, release, privileged execution or data migration occurred.
+### Policy snapshot compatibility implementation
+
+- Ported the private GW-0A schema-v1 typed policy snapshot and Kotlin canonical JSON serializer into the v172 source lineage.
+- Reused the existing `PolicyEffectV1` enum in `ExecutionContractsV1.kt` to avoid duplicate wire types; its serialized values remain `allow`, `deny` and `approval_required`.
+- Added strict `PolicySnapshotJsonV1` decoding and `PolicySnapshotValidatorV1` checks for schema version, policy version, expiry and global/component/operation rule scope.
+- Added the GW-0A golden-vector test source plus policy expiry and rule-scope validation tests. They have not been run.
+- The canonicalizer explicitly preserves the existing JavaScript schema-v1 format and is not claimed to implement RFC 8785/JCS. Duplicate JSON object-key rejection and full cross-runtime parity still require explicit acceptance evidence.
