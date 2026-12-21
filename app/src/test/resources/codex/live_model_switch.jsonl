@@ -1,0 +1,14 @@
+{"method":"thread/settings/updated","params":{"threadId":"synthetic-thread","threadSettings":{"model":"gpt-6-luna"}}}
+{"method":"turn/started","params":{"threadId":"synthetic-thread","turn":{"id":"turn-1","status":"inProgress"}}}
+{"method":"item/started","params":{"threadId":"synthetic-thread","turnId":"turn-1","item":{"id":"u1","type":"userMessage","content":[{"type":"text","text":"How many birds are in 3 groups of 6?"}]}}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"synthetic-thread","turnId":"turn-1","itemId":"r1","summaryIndex":0,"delta":"Calculating flock size"}}
+{"method":"item/agentMessage/delta","params":{"threadId":"synthetic-thread","turnId":"turn-1","itemId":"a1","delta":"18"}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"synthetic-thread","turnId":"turn-1","tokenUsage":{"total":{"totalTokens":30,"inputTokens":20,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":10,"reasoningOutputTokens":2},"last":{"totalTokens":30,"inputTokens":20,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":10,"reasoningOutputTokens":2}}}}
+{"method":"turn/completed","params":{"threadId":"synthetic-thread","turn":{"id":"turn-1","status":"completed"}}}
+{"method":"thread/settings/updated","params":{"threadId":"synthetic-thread","threadSettings":{"model":"gpt-5.6-terra"}}}
+{"method":"turn/started","params":{"threadId":"synthetic-thread","turn":{"id":"turn-2","status":"inProgress"}}}
+{"method":"item/started","params":{"threadId":"synthetic-thread","turnId":"turn-2","item":{"id":"u2","type":"userMessage","content":[{"type":"text","text":"Now calculate the final quantities."}]}}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"synthetic-thread","turnId":"turn-2","itemId":"r2","summaryIndex":0,"delta":"Calculating final quantities"}}
+{"method":"item/agentMessage/delta","params":{"threadId":"synthetic-thread","turnId":"turn-2","itemId":"a2","delta":"The final quantity is 18."}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"synthetic-thread","turnId":"turn-2","tokenUsage":{"total":{"totalTokens":65,"inputTokens":45,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":20,"reasoningOutputTokens":3},"last":{"totalTokens":35,"inputTokens":25,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":10,"reasoningOutputTokens":1}}}}
+{"method":"turn/completed","params":{"threadId":"synthetic-thread","turn":{"id":"turn-2","status":"completed"}}}
