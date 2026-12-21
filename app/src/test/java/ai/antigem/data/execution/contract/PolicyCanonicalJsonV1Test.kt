@@ -3,6 +3,9 @@ package ai.antigem.data.execution.contract
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -147,5 +150,18 @@ class PolicyCanonicalJsonV1Test {
             operationRules = emptyList()
         )
         assertTrue("policy_snapshot_expired" in PolicySnapshotValidatorV1.validate(policy, nowEpochMs = 1_800_000_000_000L))
+    }
+    @Test
+    fun matchesSharedJavaScriptGoldenVectorFixture() {
+        val source = requireNotNull(javaClass.getResourceAsStream("/execution/policy-canonical-json-v1.json"))
+            .bufferedReader().use { it.readText() }
+        val vectors = Json.parseToJsonElement(source).jsonArray
+        for (vector in vectors) {
+            val fields = vector.jsonObject
+            val name = fields.getValue("name").jsonPrimitive.content
+            val inputJson = fields.getValue("inputJson").jsonPrimitive.content
+            val expected = fields.getValue("expected").jsonPrimitive.content
+            assertEquals(name, expected, PolicyCanonicalJsonV1.canonicalize(Json.parseToJsonElement(inputJson)))
+        }
     }
 }
