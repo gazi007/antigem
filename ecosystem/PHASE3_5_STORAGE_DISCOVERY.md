@@ -79,3 +79,18 @@ Read-only `/etc/os-release` inspection confirms:
 - Existing Kali tree: Kali GNU/Linux Rolling, version 2026.4.
 - Existing PRoot container: Arch Linux ARM, rolling build.
 - No active Debian rootfs has been positively identified in the inspected locations. The Debian 13 archive described above fails gzip integrity validation; the Robin Debian virtual environment is not a Debian OS rootfs.
+
+
+## Bounded size sampling
+
+Successful targeted `du -x -sh` measurements on the shared filesystem:
+
+| Consumer | Approximate size |
+|---|---:|
+| Android SDK/NDK workspace | 13 GiB |
+| Ollama model directory | 4.6 GiB |
+| PRoot OCI cache | 313 MiB |
+
+A recursive size scan of the Kali root tree was stopped after permission-denied entries appeared in runtime/system directories. No complete Kali rootfs size is claimed. A broader scan of the entire Termux `files` tree was also stopped because it traversed the large mounted HOME/PREFIX trees; the small internal-only directories were measured separately above.
+
+These size samples identify review candidates, not safe deletion targets. SDK/NDK archives must be compared against installed/staged versions and active build references before any cleanup; model blobs, OCI layers and rootfs data must be preserved unless their ownership and restore paths are verified.
