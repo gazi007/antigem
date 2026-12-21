@@ -1,0 +1,4 @@
+{"method":"turn/started","params":{"threadId":"review-thread","turn":{"id":"review-root","status":"inProgress"}}}
+{"method":"turn/started","params":{"threadId":"review-thread","turn":{"id":"review-inner","rootTurnId":"review-root","status":"inProgress"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"review-thread","turnId":"review-inner","itemId":"review-answer","delta":"Yes, 2 + 2 = 4."}}
+{"method":"turn/completed","params":{"threadId":"review-thread","turn":{"id":"review-root","status":"completed"}}}
