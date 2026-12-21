@@ -150,4 +150,13 @@ class ExecutionContractsV1Test {
         )
         assertTrue("capability_grant_scope_mismatch" in errors)
     }
+    @Test
+    fun rejectsMalformedApprovalSignatureEncoding() {
+        val request = request()
+        val invalid = ticket(request).copy(signatureBase64 = "not-base64")
+        val errors = ExecutionContractValidatorV1.validateApprovalTicket(
+            invalid, request, "c".repeat(64), "policy-1", nowEpochMs = 2_000L
+        )
+        assertTrue("approval_signature_encoding_invalid" in errors)
+    }
 }
