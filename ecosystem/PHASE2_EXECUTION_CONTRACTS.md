@@ -175,3 +175,10 @@ Important limits:
 - Both policy snapshot and execution request decoders invoke the guard before strict deserialization.
 - Added test source for same-object duplicates, escaped-equivalent keys, valid repeated names in separate objects, malformed JSON, nesting limits and decoder integration. Not executed.
 - The scanner is a preflight guard; kotlinx.serialization remains responsible for the authoritative typed parse. Its parser behavior and the guard must be tested together before production use.
+### Kotlin/JavaScript canonicalization conformance foundation
+
+- Added the JavaScript reference `ecosystem/policy-engine/signature-verifier.mjs` from the donor architecture branch.
+- Added one shared fixture file at `app/src/test/resources/execution/policy-canonical-json-v1.json`; both Kotlin and Node test sources consume the same input/expected vectors.
+- Vectors cover nested key ordering, array order, escaping, Unicode/UTF-16 key ordering, negative zero, exponent thresholds, subnormal and maximum finite numbers.
+- Added `ecosystem/policy-engine/signature-verifier.tests.mjs` and a Kotlin fixture-consuming test. Neither has been run on this branch.
+- This establishes a common parity harness, not a verified parity result. The existing private GW-0A CI pass remains evidence only for its own commit.
