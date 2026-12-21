@@ -71,6 +71,7 @@ object PolicySnapshotValidatorV1 {
     fun validate(policy: PolicySnapshotV1, nowEpochMs: Long): List<String> = buildList {
         if (policy.schemaVersion != 1) add("policy_schema_unsupported")
         if (policy.version.isBlank() || policy.version.length > 128) add("policy_version_invalid")
+        if (policy.global.defaultEffect != PolicyEffectV1.DENY) add("policy_global_default_must_deny")
         val expiry = parseTimestamp(policy.expiresAt)
         if (expiry == null) add("policy_expiry_invalid")
         else if (expiry <= nowEpochMs) add("policy_snapshot_expired")
