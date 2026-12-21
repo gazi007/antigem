@@ -55,8 +55,13 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
-      - name: Run focused Android unit tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
+      - name: Run Phase 2 execution-contract unit tests
+        run: >-
+          ./gradlew :app:testDebugUnitTest
+          --tests 'ai.antigem.data.execution.contract.ExecutionContractsV1Test'
+          --tests 'ai.antigem.data.execution.contract.JsonDuplicateKeyGuardTest'
+          --tests 'ai.antigem.data.execution.contract.PolicyCanonicalJsonV1Test'
+          --no-daemon
 
   javascript-and-schema-tests:
     name: JavaScript canonicalization and JSON Schema
