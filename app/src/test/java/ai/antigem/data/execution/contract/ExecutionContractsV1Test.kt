@@ -8,6 +8,7 @@ import org.junit.Test
 class ExecutionContractsV1Test {
     private fun request(capabilities: List<CapabilityRequestV1> = listOf(CapabilityRequestV1("terminal.read", "session:local"))) =
         ExecutionRequestV1(
+            schemaVersion = 1,
             executionRequestId = "exec-001",
             originatingRequestContextId = "chat-001",
             createdAtEpochMs = 1_000L,
@@ -25,7 +26,7 @@ class ExecutionContractsV1Test {
             target = TargetIdentityV1("termux_session", "session-001", "1", "a".repeat(64)),
             environment = EnvironmentIdentityV1("termux", "termux-main", "1"),
             requestedCapabilities = capabilities,
-            inputDigest = "b".repeat(64),
+            inputDigest = ExecutionRequestJsonV1.inputDigest(buildJsonObject {}),
             idempotencyKey = "idem-001",
             payload = buildJsonObject { }
         )
@@ -158,5 +159,18 @@ class ExecutionContractsV1Test {
             invalid, request, "c".repeat(64), "policy-1", nowEpochMs = 2_000L
         )
         assertTrue("approval_signature_encoding_invalid" in errors)
+    }
+    @Test
+    fun bindsInputDigestToCanonicalPayload() {
+        val request = request()
+        assertTrue(ExecutionContractValidatorV1.validateRequest(request, nowEpochMs = 2_000L).isEmpty())
+        val changed = request.copy(payload = buildJsonObject { put("command", "changed") })
+        assertTrue("input_digest_mismatch" in ExecutionContractValidatorV1.validateRequest(changed, nowEpochMs = 2_000L))
+    }
+
+    @Test
+    fun canonicalRequestDigestIsStableForSameImmutableRequest() {
+        val request = request()
+        assertEquals(ExecutionRequestJsonV1.digest(request), ExecutionRequestJsonV1.digest(request.copy()))
     }
 }
