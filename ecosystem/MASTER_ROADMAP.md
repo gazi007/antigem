@@ -212,3 +212,4 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - Request schema version is explicit in serialized requests. Duplicate JSON object-key rejection remains an open Phase 2 parser-hardening item.
 - No tests were executed.
 - Added machine-readable JSON Schemas for execution contracts v1 and policy snapshot v1 under `ecosystem/schemas/`. They are not yet validator-checked or cross-checked against generated Kotlin fixtures.
+- Added duplicate-key preflight parsing for signed policy and execution-request JSON, including escaped-equivalent key detection and a nesting limit. Test source is present but unexecuted.
