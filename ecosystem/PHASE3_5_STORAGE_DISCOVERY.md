@@ -94,3 +94,21 @@ Successful targeted `du -x -sh` measurements on the shared filesystem:
 A recursive size scan of the Kali root tree was stopped after permission-denied entries appeared in runtime/system directories. No complete Kali rootfs size is claimed. A broader scan of the entire Termux `files` tree was also stopped because it traversed the large mounted HOME/PREFIX trees; the small internal-only directories were measured separately above.
 
 These size samples identify review candidates, not safe deletion targets. SDK/NDK archives must be compared against installed/staged versions and active build references before any cleanup; model blobs, OCI layers and rootfs data must be preserved unless their ownership and restore paths are verified.
+
+
+### Android SDK/NDK workspace breakdown
+
+A bounded size pass measured these sibling directories under `/mnt/termux300/termux/sdk`:
+
+| Directory | Approximate size |
+|---|---:|
+| `cache` | 6.1 GiB |
+| `android-sdk-arm64-usable-r28c-20261220` | 4.1 GiB |
+| `android-sdk-arm64` | 1.3 GiB |
+| `android-sdk-arm64-release-20261220` | 715 MiB |
+| `android-sdk-arm64-final-20261220` | 331 MiB |
+| `android-sdk` | 305 MiB |
+| `.build-tools-37-install-tmp` | 152 MiB |
+| `source-review` | 2.2 MiB |
+
+The parent SDK tree measured about 13 GiB. These similarly named trees are candidates for a version/reference comparison, not confirmed duplicates. No archive or SDK directory was removed or changed.
