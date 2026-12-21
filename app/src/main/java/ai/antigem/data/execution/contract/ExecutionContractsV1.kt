@@ -111,7 +111,9 @@ data class CapabilityGrantV1(
     val constraints: Map<String, String> = emptyMap()
 )
 
+@Serializable
 enum class PolicyEffectV1 { ALLOW, DENY, APPROVAL_REQUIRED }
+@Serializable
 enum class ApprovalStateV1 { NOT_REQUIRED, REQUIRED, APPROVED, REJECTED, EXPIRED, INVALID }
 
 @Serializable
@@ -168,6 +170,7 @@ data class AdapterDescriptorV1(
     val recoveryMode: String
 )
 
+@Serializable
 enum class ExecutionJobStateV1 {
     CREATED, WAITING_APPROVAL, QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELLED, INTERRUPTED, OUTCOME_UNKNOWN
 }
