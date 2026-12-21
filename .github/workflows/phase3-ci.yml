@@ -39,6 +39,16 @@ jobs:
         run: ./gradlew --version --no-daemon
       - name: Run JVM unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
+      - name: Upload JVM test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase3-jvm-test-reports
+          path: |
+            app/build/test-results/testDebugUnitTest/**
+            app/build/reports/tests/testDebugUnitTest/**
+          if-no-files-found: warn
+          retention-days: 7
 
   go-tests:
     name: Go bridge tests
@@ -54,6 +64,8 @@ jobs:
         with:
           go-version-file: agy_ide_bridge/go.mod
           cache-dependency-path: agy_ide_bridge/go.sum
+      - name: Sync app version into Go embed package
+        run: cp ../version.json pkg/buildinfo/version.json
       - name: Run Go tests
         run: go test ./...
 
