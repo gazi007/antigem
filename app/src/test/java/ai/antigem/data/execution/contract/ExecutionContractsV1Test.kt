@@ -98,4 +98,56 @@ class ExecutionContractsV1Test {
         )
         assertEquals(listOf("approval_expired_or_outlives_request"), errors)
     }
+    @Test
+    fun allowsPolicyDecisionOnlyWithVerifiedIdentitiesAndSatisfiedCapabilities() {
+        val request = request()
+        val valid = PolicyDecisionV1(
+            executionRequestId = request.executionRequestId,
+            requestDigest = "c".repeat(64),
+            effect = PolicyEffectV1.ALLOW,
+            policyVersion = "policy-1",
+            policyDigest = "d".repeat(64),
+            evaluatorVersion = "1",
+            evaluatedAtEpochMs = 2_000L,
+            validUntilEpochMs = 8_000L,
+            principalVerified = true,
+            targetVerified = true,
+            environmentVerified = true,
+            requiredCapabilities = listOf("terminal.read"),
+            satisfiedCapabilities = listOf("terminal.read"),
+            matchedRuleIds = listOf("global-default"),
+            approvalState = ApprovalStateV1.NOT_REQUIRED,
+            reasonCodes = listOf("all_policy_levels_allow")
+        )
+        assertTrue(ExecutionContractValidatorV1.validatePolicyDecision(valid, request, "c".repeat(64), 2_000L).isEmpty())
+        val invalid = valid.copy(principalVerified = false, satisfiedCapabilities = emptyList())
+        val errors = ExecutionContractValidatorV1.validatePolicyDecision(invalid, request, "c".repeat(64), 2_000L)
+        assertTrue("allow_without_verified_principal" in errors)
+        assertTrue("allow_with_unsatisfied_capabilities" in errors)
+    }
+
+    @Test
+    fun validatesCapabilityGrantAgainstExactRequestScope() {
+        val request = request()
+        val capability = request.requestedCapabilities.single()
+        val grant = CapabilityGrantV1(
+            grantId = "grant-001",
+            subjectId = request.principal.subjectId,
+            componentId = request.componentId,
+            operationId = request.operationId,
+            capability = capability.name,
+            resourceScope = capability.resourceScope,
+            targetId = request.target.id,
+            environmentId = request.environment.id,
+            issuerId = "owner-policy",
+            policyVersion = "policy-1",
+            issuedAtEpochMs = 1_500L,
+            expiresAtEpochMs = 9_000L
+        )
+        assertTrue(ExecutionContractValidatorV1.validateCapabilityGrant(grant, request, capability, "policy-1", 2_000L).isEmpty())
+        val errors = ExecutionContractValidatorV1.validateCapabilityGrant(
+            grant.copy(resourceScope = "session:other"), request, capability, "policy-1", 2_000L
+        )
+        assertTrue("capability_grant_scope_mismatch" in errors)
+    }
 }
