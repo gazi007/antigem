@@ -46,7 +46,7 @@ class ExecutionContractsV1Test {
         expiresAtEpochMs = 9_000L,
         nonce = "0123456789abcdef",
         signatureAlgorithm = "Ed25519",
-        signatureBase64 = "AQ=="
+        signatureBase64 = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
     )
 
     @Test
