@@ -1,0 +1,86 @@
+[
+  {
+    "id": "turn-4",
+    "status": "completed",
+    "items": [
+      {
+        "id": "u4",
+        "type": "userMessage",
+        "content": [
+          {
+            "type": "text",
+            "text": "Fourth prompt"
+          }
+        ]
+      },
+      {
+        "id": "a4",
+        "type": "agentMessage",
+        "text": "Fourth answer"
+      }
+    ]
+  },
+  {
+    "id": "turn-3",
+    "status": "completed",
+    "items": [
+      {
+        "id": "u3",
+        "type": "userMessage",
+        "content": [
+          {
+            "type": "text",
+            "text": "Third prompt"
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "type": "agentMessage",
+        "text": "Third answer"
+      }
+    ]
+  },
+  {
+    "id": "turn-2",
+    "status": "completed",
+    "items": [
+      {
+        "id": "u2",
+        "type": "userMessage",
+        "content": [
+          {
+            "type": "text",
+            "text": "Second prompt"
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "type": "agentMessage",
+        "text": "Second answer"
+      }
+    ]
+  },
+  {
+    "id": "turn-1",
+    "status": "completed",
+    "items": [
+      {
+        "id": "u1",
+        "type": "userMessage",
+        "content": [
+          {
+            "type": "text",
+            "text": "First prompt"
+          }
+        ]
+      },
+      {
+        "id": "a1",
+        "type": "agentMessage",
+        "text": "First answer"
+      }
+    ]
+  }
+]
