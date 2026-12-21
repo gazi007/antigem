@@ -169,3 +169,9 @@ Important limits:
 - Added `ecosystem/schemas/policy-snapshot-v1.schema.json` for the existing policy snapshot schemaVersion 1 and its distinct global/component/operation rule scopes.
 - The schemas use the Kotlin wire enum values and omit fields that Kotlin serialization omits when their nullable/default values are absent.
 - Schema files are source artifacts only. No JSON Schema validator was run; format-assertion support and cross-checking against actual serialized Kotlin fixtures remain open.
+### Duplicate-key parser hardening
+
+- Added `JsonDuplicateKeyGuard`, a bounded-depth JSON pre-scan that decodes object-key escapes and rejects duplicate keys before kotlinx.serialization constructs a JSON object.
+- Both policy snapshot and execution request decoders invoke the guard before strict deserialization.
+- Added test source for same-object duplicates, escaped-equivalent keys, valid repeated names in separate objects, malformed JSON, nesting limits and decoder integration. Not executed.
+- The scanner is a preflight guard; kotlinx.serialization remains responsible for the authoritative typed parse. Its parser behavior and the guard must be tested together before production use.
