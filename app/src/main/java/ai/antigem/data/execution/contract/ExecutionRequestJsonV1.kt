@@ -20,8 +20,10 @@ object ExecutionRequestJsonV1 {
     fun encode(request: ExecutionRequestV1): String =
         format.encodeToString(ExecutionRequestV1.serializer(), request)
 
-    fun decode(source: String): ExecutionRequestV1 =
-        format.decodeFromString(ExecutionRequestV1.serializer(), source)
+    fun decode(source: String): ExecutionRequestV1 {
+        JsonDuplicateKeyGuard.requireNoDuplicateKeys(source)
+        return format.decodeFromString(ExecutionRequestV1.serializer(), source)
+    }
 
     fun canonicalize(request: ExecutionRequestV1): String =
         PolicyCanonicalJsonV1.canonicalize(format.encodeToJsonElement(ExecutionRequestV1.serializer(), request))
