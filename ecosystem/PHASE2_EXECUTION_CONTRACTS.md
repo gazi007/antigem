@@ -187,3 +187,9 @@ Important limits:
 - The Kotlin policy snapshot validator now rejects a global default effect other than `deny`; the policy snapshot JSON Schema encodes the same invariant.
 - Added a test source for rejection of a globally permissive default. Not executed.
 - Component/operation `allow` rules remain possible only as explicit signed exceptions; the evaluator must continue applying the most restrictive matching effect.
+### Shared execution-request digest vector
+
+- Added `app/src/test/resources/execution/execution-request-v1.json` with a canonical request JSON string, expected canonical bytes, payload digest and full request SHA-256.
+- Kotlin unit-test source decodes the fixture through the strict request decoder and checks canonical bytes, request digest and payload binding.
+- The Node reference test checks the same request canonical bytes, request digest and payload digest using the JavaScript canonicalizer.
+- This is a shared cross-runtime fixture, but both test suites remain unexecuted on the v172 branch.
