@@ -1,5 +1,6 @@
 package ai.antigem.data.execution.contract
 
+import android.util.Base64
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -84,7 +85,6 @@ data class ExecutionRequestV1(
     val payload: JsonObject
 )
 
-@Serializable
 internal data class VerifiedIdentityV1 internal constructor(
     val kind: String,
     val id: String,
@@ -112,9 +112,21 @@ data class CapabilityGrantV1(
 )
 
 @Serializable
-enum class PolicyEffectV1 { ALLOW, DENY, APPROVAL_REQUIRED }
+enum class PolicyEffectV1 {
+    @SerialName("allow") ALLOW,
+    @SerialName("deny") DENY,
+    @SerialName("approval_required") APPROVAL_REQUIRED
+}
+
 @Serializable
-enum class ApprovalStateV1 { NOT_REQUIRED, REQUIRED, APPROVED, REJECTED, EXPIRED, INVALID }
+enum class ApprovalStateV1 {
+    @SerialName("not_required") NOT_REQUIRED,
+    @SerialName("required") REQUIRED,
+    @SerialName("approved") APPROVED,
+    @SerialName("rejected") REJECTED,
+    @SerialName("expired") EXPIRED,
+    @SerialName("invalid") INVALID
+}
 
 @Serializable
 data class PolicyDecisionV1(
@@ -172,7 +184,15 @@ data class AdapterDescriptorV1(
 
 @Serializable
 enum class ExecutionJobStateV1 {
-    CREATED, WAITING_APPROVAL, QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELLED, INTERRUPTED, OUTCOME_UNKNOWN
+    @SerialName("created") CREATED,
+    @SerialName("waiting_approval") WAITING_APPROVAL,
+    @SerialName("queued") QUEUED,
+    @SerialName("running") RUNNING,
+    @SerialName("succeeded") SUCCEEDED,
+    @SerialName("failed") FAILED,
+    @SerialName("cancelled") CANCELLED,
+    @SerialName("interrupted") INTERRUPTED,
+    @SerialName("outcome_unknown") OUTCOME_UNKNOWN
 }
 
 @Serializable
@@ -241,6 +261,7 @@ object ExecutionContractValidatorV1 {
     private val SAFE_ID = Regex("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
     private val CAPABILITY = Regex("[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*")
     private val SHA256 = Regex("[a-f0-9]{64}")
+    private val BASE64 = Regex("^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$")
 
     fun validateRequest(request: ExecutionRequestV1, nowEpochMs: Long, allowedClockSkewMs: Long = 300_000L): List<String> = buildList {
         if (request.schemaVersion != 1) add("unsupported_request_schema")
@@ -346,5 +367,16 @@ object ExecutionContractValidatorV1 {
         if (ticket.expiresAtEpochMs <= nowEpochMs || ticket.expiresAtEpochMs > request.expiresAtEpochMs) add("approval_expired_or_outlives_request")
         if (ticket.signatureAlgorithm !in setOf("Ed25519", "SHA256withECDSA")) add("approval_signature_algorithm_unsupported")
         if (ticket.signatureBase64.isBlank()) add("approval_signature_missing")
+        else if (!BASE64.matches(ticket.signatureBase64)) add("approval_signature_encoding_invalid")
+        else {
+            val signature = runCatching { Base64.decode(ticket.signatureBase64, Base64.DEFAULT) }.getOrNull()
+            if (signature == null || Base64.encodeToString(signature, Base64.NO_WRAP) != ticket.signatureBase64) {
+                add("approval_signature_encoding_invalid")
+            } else if (ticket.signatureAlgorithm == "Ed25519" && signature.size != 64) {
+                add("approval_signature_length_invalid")
+            } else if (ticket.signatureAlgorithm == "SHA256withECDSA" && signature.size !in 8..80) {
+                add("approval_signature_length_invalid")
+            }
+        }
     }
 }
