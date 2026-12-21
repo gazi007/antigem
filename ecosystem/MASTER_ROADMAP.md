@@ -205,3 +205,6 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - No cryptographic ticket verifier/signer, persistent single-use consumption, universal gateway, adapters, or route changes are implemented yet.
 - No compile, test, APK build, install, release, privileged execution or storage migration was performed.
 - Phase 2 remains in progress; contract wire compatibility and source-level review must be completed before gateway implementation.
+- Ported the GW-0A schema-v1 policy snapshot model, canonical JSON serializer and golden-vector test source into the v172 branch, reusing the shared `PolicyEffectV1` wire enum rather than duplicating it.
+- Added policy snapshot semantic validation for version, expiry and global/component/operation rule scope. No cryptographic verification or execution enforcement is enabled by this work.
+- All newly added test sources remain unexecuted; no Gradle task or CI workflow was triggered.
