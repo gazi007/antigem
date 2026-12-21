@@ -208,3 +208,6 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - Ported the GW-0A schema-v1 policy snapshot model, canonical JSON serializer and golden-vector test source into the v172 branch, reusing the shared `PolicyEffectV1` wire enum rather than duplicating it.
 - Added policy snapshot semantic validation for version, expiry and global/component/operation rule scope. No cryptographic verification or execution enforcement is enabled by this work.
 - All newly added test sources remain unexecuted; no Gradle task or CI workflow was triggered.
+- Added `ExecutionRequestJsonV1` for canonical request/payload SHA-256 digests and strict serialization; request validation now checks that the supplied input digest matches the canonical payload.
+- Request schema version is explicit in serialized requests. Duplicate JSON object-key rejection remains an open Phase 2 parser-hardening item.
+- No tests were executed.
