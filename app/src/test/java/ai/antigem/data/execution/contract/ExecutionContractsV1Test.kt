@@ -1,5 +1,8 @@
 package ai.antigem.data.execution.contract
 
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -10,6 +13,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExecutionContractsV1Test {
+    private fun <T> assertContractRoundTrip(serializer: KSerializer<T>, value: T) {
+        val encoded = ExecutionRequestJsonV1.format.encodeToString(serializer, value)
+        val decoded = ExecutionRequestJsonV1.format.decodeFromString(serializer, encoded)
+        assertEquals(value, decoded)
+    }
     private fun request(capabilities: List<CapabilityRequestV1> = listOf(CapabilityRequestV1("terminal.read", "session:local"))) =
         ExecutionRequestV1(
             schemaVersion = 1,
@@ -186,5 +194,56 @@ class ExecutionContractsV1Test {
         assertEquals(fixture.getValue("canonicalJson").jsonPrimitive.content, ExecutionRequestJsonV1.canonicalize(request))
         assertEquals(fixture.getValue("sha256").jsonPrimitive.content, ExecutionRequestJsonV1.digest(request))
         assertTrue(ExecutionContractValidatorV1.validateRequest(request, nowEpochMs = 2_000L).isEmpty())
+    }
+    @Test
+    fun allSerializableExecutionContractsRoundTripWithStrictWireFormat() {
+        val request = request()
+        val delegation = DelegationLinkV1(
+            delegatorId = "owner-001",
+            delegateId = "agent-001",
+            scope = listOf("terminal.read"),
+            issuedAtEpochMs = 1_000L,
+            expiresAtEpochMs = 8_000L,
+            proofDigest = "e".repeat(64)
+        )
+        assertContractRoundTrip(PrincipalClaimV1.serializer(), request.principal.copy(delegationChain = listOf(delegation)))
+        assertContractRoundTrip(TargetIdentityV1.serializer(), request.target)
+        assertContractRoundTrip(EnvironmentIdentityV1.serializer(), request.environment)
+        assertContractRoundTrip(CapabilityRequestV1.serializer(), request.requestedCapabilities.single())
+        assertContractRoundTrip(CapabilityGrantV1.serializer(), CapabilityGrantV1(
+            grantId = "grant-001", subjectId = "owner-001", componentId = request.componentId, operationId = request.operationId,
+            capability = "terminal.read", resourceScope = "session:local", targetId = request.target.id,
+            environmentId = request.environment.id, issuerId = "owner-policy", policyVersion = "policy-1",
+            issuedAtEpochMs = 1_500L, expiresAtEpochMs = 9_000L
+        ))
+        assertContractRoundTrip(PolicyDecisionV1.serializer(), PolicyDecisionV1(
+            executionRequestId = request.executionRequestId, requestDigest = "c".repeat(64), effect = PolicyEffectV1.DENY,
+            policyVersion = "policy-1", policyDigest = "d".repeat(64), evaluatorVersion = "1",
+            evaluatedAtEpochMs = 2_000L, validUntilEpochMs = 8_000L, principalVerified = true, targetVerified = true,
+            environmentVerified = true, requiredCapabilities = listOf("terminal.read"), satisfiedCapabilities = emptyList(),
+            matchedRuleIds = listOf("global-default"), approvalState = ApprovalStateV1.NOT_REQUIRED, reasonCodes = listOf("policy_denied")
+        ))
+        assertContractRoundTrip(ApprovalTicketV1.serializer(), ticket(request))
+        assertContractRoundTrip(AdapterDescriptorV1.serializer(), AdapterDescriptorV1(
+            adapterId = "adapter.termux", version = "1.0.0", provenanceDigest = "f".repeat(64),
+            supportedOperations = listOf("session.read"), requiredCapabilities = listOf("terminal.read"),
+            targetKinds = listOf("termux_session"), environmentKinds = listOf("termux"),
+            trustLevel = "built_in", supportsCancellation = true, recoveryMode = "reconcile"
+        ))
+        assertContractRoundTrip(ExecutionJobV1.serializer(), ExecutionJobV1(
+            jobId = "job-001", executionRequestId = request.executionRequestId, requestDigest = "c".repeat(64),
+            state = ExecutionJobStateV1.OUTCOME_UNKNOWN, createdAtEpochMs = 2_000L, updatedAtEpochMs = 3_000L,
+            attempt = 1, idempotencyKey = request.idempotencyKey, adapterId = request.adapterId, adapterVersion = request.adapterVersion
+        ))
+        assertContractRoundTrip(ExecutionReceiptV1.serializer(), ExecutionReceiptV1(
+            receiptId = "receipt-001", executionRequestId = request.executionRequestId, requestDigest = "c".repeat(64),
+            adapterId = request.adapterId, adapterVersion = request.adapterVersion, startedAtEpochMs = 2_000L,
+            completedAtEpochMs = 3_000L, outcome = "outcome_unknown", recoveryRequired = true
+        ))
+        assertContractRoundTrip(AuditEventV1.serializer(), AuditEventV1(
+            eventId = "event-001", executionRequestId = request.executionRequestId, requestDigest = "c".repeat(64),
+            actorId = "owner-001", componentId = request.componentId, operationId = request.operationId,
+            eventType = "execution_denied", reasonCodes = listOf("policy_denied"), timestampEpochMs = 2_000L
+        ))
     }
 }
