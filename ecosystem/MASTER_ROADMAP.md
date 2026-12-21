@@ -1,0 +1,163 @@
+# AntiGem chronological master roadmap
+
+Status: Phase 1 baseline reconciliation in progress. This document is a planning/checkpoint artifact; it does not claim that later phases are implemented or verified.
+
+## Authoritative baseline
+
+- Installed application: `ai.antigem`, version `3.0.0-beta.1`, version code `172`.
+- APK-reported source revision: `7b661caea5bf42e32dd05c5e47424c1061bc81ba` in `gazi007/antigem`.
+- Working branch: `antigem-v172-chronological-roadmap-20261221`, created directly from that source revision.
+- Preserve package identity, signing continuity, updater, private data, original UI, settings, agents, providers, permissions, integrations, and existing Linux environments.
+- Do not treat a repository branch as the installed build unless its source ancestry and artifact provenance are demonstrated.
+
+## Execution protocol
+
+For each phase: inspect -> plan -> explain the proposed change batch -> implement additively -> run the phase's specifically authorized checks -> verify results -> record a checkpoint -> proceed.
+
+- Phases 1-12 do not produce or install a release APK. Phase 13 is the sole final build/release phase and requires explicit approval before production build, signing, installation, or publication.
+- Do not merge existing draft PRs automatically. Do not rewrite history or force-push.
+- No destructive cleanup, automatic adoption, package downgrade, silent permission broadening, data migration, symlink rewrite, rootfs rewrite, or deletion.
+- Keep secrets, owner keys, trust anchors, and signing material in protected Android/app storage, never shared ext4.
+- Shared ext4 is for source, non-secret configuration, runtime data, caches, models and backups; inspect before using it.
+- Preserve side-by-side dependency versions. Prefer isolation or alternate compatible versions over downgrading a working newer dependency.
+- Read-only discovery must not become an arbitrary shell execution API. A discovered tool is not automatically trusted or authorized.
+- Existing Ubuntu remains separate and untouched unless a separately approved operation is designed and verified.
+
+## Chronological phases
+
+### Phase 1 — Baseline freeze, provenance and preservation
+
+1. Record installed APK identity, source revision, package ID, version code/name, signer continuity and ABI/build variants.
+2. Map the exact v172 source tree and all existing execution, permission, storage, Linux, agent, browser, MCP, extension, mini-app, IDE, Netcap and updater paths.
+3. Inventory existing branches, PRs, workflows, local modifications and prior architecture work; identify divergence and failed/unverified checks.
+4. Define preservation boundaries, backups, rollback prerequisites and explicit non-goals before touching runtime data.
+5. Produce a source-to-requirement matrix with reuse/extend/new/leave-untouched decisions.
+Exit gate: baseline and provenance are documented; no unresolved ambiguity about which source revision is being extended.
+
+### Phase 2 — Canonical contracts and compatibility
+
+1. Define canonical ExecutionRequest, ExecutionContext, verified Principal, Target/Environment identity, CapabilityGrant, PolicyDecision, ApprovalTicket, AdapterDescriptor, ExecutionReceipt, AuditEvent and ExecutionJob.
+2. Resolve INV-17 contract issues: request ID versus originating context ID, capability consistency, target identity, expiry enforcement, approval_required mapping, verified privilege derivation, and no executable commands/secrets in declarative metadata.
+3. Specify structured adapter interfaces and compatibility/version negotiation. Keep inventory/read-only interfaces separate from execution interfaces.
+4. Preserve the existing v2 canonical signing bytes/format. Any RFC 8785/JCS migration must be separately versioned with fixtures and migration rules.
+Exit gate: versioned contracts, schemas and compatibility fixtures are reviewed.
+
+### Phase 3 — Cloud build and CI/CD foundation
+
+1. Reconcile existing workflows, pinned actions, toolchains, ABI variants, native Go/NDK components, signing and artifact provenance.
+2. Separate validation workflows from release workflows; ensure failures cannot silently skip required checks.
+3. Add artifact identity, source SHA, dependency provenance and signing-continuity checks.
+4. Keep production APK build/sign/publish gated for Phase 13. Do not trigger a build merely to test this roadmap.
+Exit gate: workflow design and release gates are documented and internally consistent.
+
+### Phase 3.5 — Universal Termux environment and storage discovery
+
+1. Read-only discover Termux app variants, HOME/PREFIX, ext4 mount, existing rootfs, archives, projects, caches, models and backups across known locations.
+2. Treat `/mnt/termux300/termux` as the intended shared workspace, not as proof that every path is already correctly mounted there.
+3. Distinguish app-private HOME/PREFIX, shared Termux HOME/PREFIX, AntiGem bundled Linux, PRoot distributions, rooted chroots and independent NetHunter trees.
+4. Measure storage only with bounded, non-destructive methods; report unknown/inaccessible separately from empty.
+5. Produce a path ownership map, migration plan, backup/restore plan and rollback plan. No relocation or cleanup in this phase.
+Exit gate: verified storage map and a separately approved migration design.
+
+### Phase 4 — Internal evolution framework and trust foundations
+
+1. Integrate INV-17 through INV-21 and GW-0A as versioned contract foundations.
+2. Implement or reconcile Kotlin-native policy models, canonicalization fixtures, snapshot signature verification and policy conformance against JavaScript reference fixtures.
+3. Reuse Android Keystore owner trust where compatible; preserve explicit enrollment, revocation, fingerprint and fail-closed behavior.
+4. Keep owner policy signing distinct from one-operation approval. A valid policy signature is not an execution approval ticket.
+5. Add safe schema evolution, feature flags, compatibility adapters and migration metadata.
+Exit gate: policy/trust contract and conformance evidence; no live privileged route enabled yet.
+
+### Phase 5 — Universal execution manager and gateway
+
+1. Build a single request lifecycle: immutable request -> identity validation -> adapter/environment resolution -> capability and policy evaluation -> deny/defer/approval -> request-bound single-use ticket -> revalidation -> adapter invocation -> receipt -> durable audit/job update.
+2. Bind approval tickets to request/input digests, principal, tool/operation, target/environment, policy version, approver, issue/expiry and atomic single-use consumption.
+3. Persist jobs, tickets, receipts, idempotency and audit transactionally; represent uncertain side effects as `outcome_unknown`, never blind-retry.
+4. Await asynchronous adapter completion correctly; pass immutable verified context; fail closed if enforcement or persistence is unavailable.
+5. Add adapter registry and route coverage for Android, root, Shizuku, Termux, Linux, IDE, remote, browser, extensions, mini-apps, Netcap, MCP and agents.
+Exit gate: positive/negative contract tests and route-level evidence before any privileged adapter is connected.
+
+### Phase 6 — Environment management
+
+1. Add non-destructive discovery, identity verification, health checks and explicit lifecycle states for each environment.
+2. Support independent HOME/PREFIX selection and path mapping without assuming AntiGem's private filesDir is the shared Termux environment.
+3. Preserve Ubuntu. Plan Debian and Kali as separate rootfs instances; PRoot fallback and rooted chroot are distinct launch modes.
+4. Use lifecycle: discover -> inspect -> validate -> stage -> install -> configure -> test -> activate -> monitor -> recover.
+5. Add quotas/resource limits, mount validation, backups and crash-safe recovery.
+Exit gate: each environment has verified identity, ownership, launch mode, health and recovery behavior.
+
+### Phase 7 — GUI and desktop management
+
+1. Preserve original AntiGem screens and settings; add Hacking workspace and Ecosystem overview as additive surfaces.
+2. Expose component discovery, trust/provenance, permissions, runtime health, job state and audit status without implying discovery equals authorization.
+3. Keep accessibility, settings search tags, theme rules and existing navigation behavior.
+Exit gate: UI routes map to real verified services and never bypass gateway policy.
+
+### Phase 8 — NetHunter/Kali and security-tool ecosystem
+
+1. Integrate Kali/NetHunter as a separate environment, preserving existing installations and data.
+2. Reconcile ALHacking, DarkFly and related catalogs by exact upstream provenance, dependencies, ARM64/Android compatibility and risk.
+3. Separate cataloguing, compatibility checks, installation planning, installation and activation.
+4. Keep destructive, credential theft, phishing, persistence, evasion and disruption functions unavailable; permit only legitimate, authorized defensive workflows.
+Exit gate: provenance and compatibility evidence, explicit per-tool permissions and safe operational tests.
+
+### Phase 9 — Development ecosystem
+
+1. Integrate IDE, Git, build tools, SDKs, language runtimes, databases and project environments through registered adapters.
+2. Inventory REA, Robin, Crush, Codex and existing projects before any repair or installation.
+3. Apply side-by-side dependency isolation and preserve existing project-local configuration.
+Exit gate: representative development workflows pass without regressions to existing projects.
+
+### Phase 10 — AI ecosystem
+
+1. Register providers, models, local inference runtimes and agents with provenance, compatibility, health and secret-safe metadata.
+2. Integrate FreeLLMAPI, Ollama, Billion Context and existing agent systems without replacing native memory or provider settings.
+3. Scope shared context by project/session/principal; prevent one agent from authorizing another.
+Exit gate: routing, context boundaries, failure fallback and credential isolation are verified.
+
+### Phase 11 — Automation and intelligence
+
+1. Add multi-agent orchestration, persistent jobs, schedules, event triggers, observability and recovery.
+2. Require each delegated operation to retain its own principal, capabilities, policy and approval context.
+3. Add offline/network recovery, cancellation and idempotency.
+Exit gate: end-to-end job lifecycle and recovery evidence.
+
+### Phase 12 — DarkGPT integration
+
+1. Inspect and preserve existing DarkGPT projects and recovery snapshots.
+2. Integrate only legitimate model/provider, chat, coding and defensive research workflows through registered adapters.
+3. Keep unsafe malware, credential theft, phishing, persistence, evasion and destructive payload execution disabled.
+Exit gate: integration does not bypass shared policy, logging, context isolation or existing project state.
+
+### Phase 13 — Final integration, acceptance and release
+
+1. Reconcile every phase's checkpoint and close all blocking findings.
+2. Run the complete authorized test matrix across Android, ARM64, Termux, ext4, Ubuntu, Debian, Kali, root, Shizuku, browser, IDE, MCP, Netcap and agents.
+3. Verify app identity, signer continuity, updater compatibility, backup/restore, migration rollback, audit durability and security boundaries.
+4. Obtain explicit approval before production APK build, signing, installation or publication.
+Exit gate: signed release candidate with traceable source, reproducible evidence, documented limitations and rollback plan.
+
+## Existing work and branch policy
+
+- Installed v172 source commit is the authoritative starting point for this roadmap.
+- Existing PR #1 (`antigem-unified-architecture`) contains useful ecosystem prototypes and a read-only Shared Termux integration, but it is based on `standalone`, not the v172 source lineage. It is a donor/reference branch only until every file is reconciled.
+- PR #1's recorded parallel Dev workflow run 50444954674 failed at the build-and-unit-test step; no successful APK artifact is established by that run.
+- GW-0A work in `gazi007/antigem-private` is a separate repository/branch and must be reconciled by exact source and contract comparison, not assumed to be present in this repository.
+- No PR is merged and no source code is copied from divergent branches by this checkpoint.
+
+## Phase 1 initial findings
+
+- v172 contains existing Android automation, root/Shizuku, Termux, Ubuntu chroot, IDE, browser/MCP, mini-app, Netcap and agent/team systems.
+- v172's Termux HOME/PREFIX defaults are app-private (`filesDir/home` and `filesDir/usr`); its relocation helper is not proof of shared ext4 HOME/PREFIX ownership.
+- The built-in chroot installer is Ubuntu-oriented; Debian/Kali require independent provisioning and lifecycle support.
+- Existing per-subsystem permissions and Teams broker must be preserved; neither is a universal execution gateway.
+- No universal request-bound approval ticket, capability registry, durable universal job/audit path or complete adapter enforcement is established at v172.
+- The existing architecture PR's Termux integration is read-only inventory via Termux RUN_COMMAND and is not a generic shell API; its Android callback/permission flow was explicitly not device-verified in the PR description.
+- The PR's policy broker is explicitly an in-process prototype and not process isolation.
+
+## Current checkpoint
+
+- Phase 1: in progress; source identity and repository divergence recorded.
+- Source edits: none to application code.
+- Build/test/install/migration: none performed in this checkpoint.
+- Next: complete exhaustive v172 source map and compare each useful PR #1/GW-0A artifact to the v172 tree; then record Phase 1 exit criteria before Phase 2.
