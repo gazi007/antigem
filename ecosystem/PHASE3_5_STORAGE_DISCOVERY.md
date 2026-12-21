@@ -123,3 +123,68 @@ The parent SDK tree measured about 13 GiB. These similarly named trees are candi
 - Hashing the sampled `source.properties` files in the usable-r28c tree succeeded; corresponding paths in `android-sdk-arm64` were absent. This is not enough evidence to classify either tree as disposable.
 
 Do not remove the release/final alias directories or the separate SDK tree. First identify every `ANDROID_HOME`/Gradle SDK consumer, compare manifests and checksums, and verify that the selected ARM64 SDK still resolves all build tools and NDK versions.
+
+
+## Verified device follow-up — 2026-12-22
+
+This section supersedes earlier statements in this report that no active Debian rootfs had been identified and that the damaged Debian archive remained preserved.
+
+### PRoot-Distro runtime verification
+
+The active Termux PRoot-Distro container store is:
+
+`/mnt/termux300/termux/usr/var/lib/proot-distro/containers`
+
+The installed-container listing recognizes `alpine`, `debian13`, `kali` and `ubuntu`. Read-only one-shot probes using `proot-distro login --isolated <alias> -- /bin/cat /etc/os-release` all exited 0 and returned:
+
+- Debian GNU/Linux 13 (trixie), full version 13.8.
+- Kali GNU/Linux Rolling 2026.4.
+- Ubuntu 24.04.5 LTS (Noble Numbat).
+- Alpine Linux 3.25.0.
+
+The Debian rootfs is already present at `/mnt/termux300/termux/usr/var/lib/proot-distro/containers/debian13/rootfs`; its `manifest.json` identifies image `debian:13`, architecture `aarch64`. No Debian reinstall or archive restore is needed. The separate Arch Linux ARM rootfs remains at `LinuxShared/ProotDistroExt4/runtime/containers/archlinux/rootfs`; it is not listed among the four standard PRoot-Distro aliases.
+
+### HOME/PREFIX, package database and mount confirmation
+
+A second identity check confirms exact device/inode matches for:
+
+- `/data/data/com.termux/files/home` and `/mnt/termux300/termux/home`.
+- `/data/data/com.termux/files/usr` and `/mnt/termux300/termux/usr`.
+- The dpkg status database through both PREFIX paths.
+
+The HOME and PREFIX trees and dpkg database are owned by Termux UID/GID 10551. The dpkg status file is 1,269,962 bytes; the package database contains 4,330 installed package records. The shared mount table identifies `/dev/block/mmcblk0p2` as ext4, mounted read-write with `nosuid,nodev,noatime`. `stat -f` reports the generic ext2/ext3 family label; the kernel mount table reports ext4. A current `df` sample shows about 295 GiB total, 286 GiB used and 9.1 GiB available on the shared filesystem. The internal F2FS filesystem has about 82 GiB available.
+
+### Shared Termux capability inventory
+
+The existing read-only CLI at `ecosystem/integrations/termux-capabilities-cli.mjs` completed successfully against the shared Termux environment. Its summary reported:
+
+- 4,330 installed package records.
+- 9,679 executable commands, including four recognized agent commands, three model-runtime commands, one provider and one Linux-runtime command.
+- One Ollama model manifest, with a declared layer size of approximately 4.92 GB; model weights were not loaded and credentials were not read.
+- All advertised safeguards remained read-only: no command execution, package changes, model loading, credential reads or file modifications.
+
+### Android integrations and AntiGem terminal boundary
+
+The Android package inventory includes separate Termux (`com.termux`), Termux:API (`com.termux.api`), Termux:Boot (`com.termux.boot`), Termux:X11 (`com.termux.x11`), NetHunter and AntiGem (`ai.antigem`, `ai.antigem.api`) packages. Termux runs under UID 10551; AntiGem and its API companion run under UID 10623. The shared HOME/PREFIX directories are mode 0700, so direct cross-UID filesystem access must not be assumed.
+
+The existing `SharedTermuxRunCommandClient` is a bounded, read-only inventory bridge using Termux's `RunCommandService`; it does not expose a generic shell API. The Termux properties file has `allow-external-apps=true`. The Android runtime grant for `com.termux.permission.RUN_COMMAND` was not independently verified from the Termux shell and must be checked through AntiGem's own connection-status UI/API before relying on that bridge.
+
+The built-in AntiGem terminal still resolves its own environment to `context.filesDir/home` and `context.filesDir/usr` through `LocalEnvironmentManager.getHomeDir/getPrefixDir`. Therefore, the separate shared-Termux card currently supports inventory, not the full interactive terminal/session backend. A future shared terminal adapter must preserve AntiGem's terminal UI while respecting the UID boundary, explicit Termux permission, least-privilege execution and the policy gateway. No root bypass or generic command surface is approved by this discovery result.
+
+### User-directed backup cleanup
+
+At the user's explicit request, the enumerated ordinary `.bak` rollback files in Termux HOME and the damaged Debian 13 archive were deleted. The Debian archive had previously failed `gzip -t` with unexpected end-of-file; the verified live Debian rootfs described above remains intact. Sample paths were checked after deletion and confirmed absent. No live rootfs, package database, SDK directory or project working tree was deleted.
+
+Other backup-bearing locations were found but not removed pending explicit confirmation because they include high-impact recovery material: `.local/backups/NetHunter`, `.local/backups/Termux-Recovery`, `.local/backups/tenv-infrastructure`, `Projects/WormGPT-Android/backups`, `secure-backups/antigem-dev3` (encrypted release keystore), and Phase 1/3 preservation snapshots containing worktree patches and untracked files. These are not safe to classify as disposable duplicates without the user's confirmation.
+
+### Updated decisions and remaining Phase 3.5 gates
+
+1. Reuse the existing shared Termux HOME/PREFIX; do not relocate or duplicate them.
+2. Reuse the already-installed Debian/Kali/Ubuntu/Alpine containers and the separate Arch rootfs; do not reinstall them.
+3. Do not add another rootfs while shared storage has only about 9.1 GiB available.
+4. Keep the AntiGem interactive-terminal integration open: inventory works, but the current terminal manager still targets AntiGem's private HOME/PREFIX. Design a permissioned backend adapter before changing execution routing.
+5. Finish SDK consumer-path and staged-SDK provenance checks before classifying any SDK tree/cache as redundant.
+6. Resolve the remaining backup-deletion scope with the user before removing signing or worktree-recovery material.
+7. Record the final Phase 3.5 acceptance evidence before Phase 4 begins. No format, repartition, mount change, rootfs migration, package install or terminal backend mutation was performed in this follow-up.
+
+Phase 3.5 remains in progress; these findings are discovery evidence, not approval to change storage or enable privileged execution.
