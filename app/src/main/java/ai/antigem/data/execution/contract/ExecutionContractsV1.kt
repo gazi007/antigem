@@ -85,7 +85,7 @@ data class ExecutionRequestV1(
 )
 
 @Serializable
-data class VerifiedIdentityV1(
+internal data class VerifiedIdentityV1 internal constructor(
     val kind: String,
     val id: String,
     val issuer: String,
@@ -274,6 +274,54 @@ object ExecutionContractValidatorV1 {
         }
         if (!SHA256.matches(request.inputDigest)) add("input_digest_invalid")
         if (!SAFE_ID.matches(request.idempotencyKey)) add("idempotency_key_invalid")
+    }
+
+    fun validatePolicyDecision(
+        decision: PolicyDecisionV1,
+        request: ExecutionRequestV1,
+        expectedRequestDigest: String,
+        nowEpochMs: Long,
+        allowedClockSkewMs: Long = 300_000L
+    ): List<String> = buildList {
+        if (decision.executionRequestId != request.executionRequestId) add("decision_request_id_mismatch")
+        if (!SHA256.matches(expectedRequestDigest) || decision.requestDigest != expectedRequestDigest) add("decision_request_digest_mismatch")
+        if (decision.policyVersion.isBlank() || decision.evaluatorVersion.isBlank()) add("decision_policy_identity_incomplete")
+        if (!SHA256.matches(decision.policyDigest)) add("decision_policy_digest_invalid")
+        if (decision.evaluatedAtEpochMs <= 0L || decision.evaluatedAtEpochMs > nowEpochMs + allowedClockSkewMs) add("decision_timestamp_invalid")
+        if (decision.validUntilEpochMs <= nowEpochMs || decision.validUntilEpochMs > request.expiresAtEpochMs) add("decision_validity_invalid")
+        if (decision.requiredCapabilities.distinct().size != decision.requiredCapabilities.size) add("decision_required_capabilities_duplicated")
+        if (decision.satisfiedCapabilities.distinct().size != decision.satisfiedCapabilities.size) add("decision_satisfied_capabilities_duplicated")
+        val requested = request.requestedCapabilities.map { it.name }.toSet()
+        if (decision.requiredCapabilities.any { it !in requested }) add("decision_requires_unrequested_capability")
+        if (decision.satisfiedCapabilities.any { it !in decision.requiredCapabilities }) add("decision_satisfies_unrequired_capability")
+        if (decision.effect == PolicyEffectV1.ALLOW) {
+            if (!decision.principalVerified) add("allow_without_verified_principal")
+            if (!decision.targetVerified) add("allow_without_verified_target")
+            if (!decision.environmentVerified) add("allow_without_verified_environment")
+            if (!decision.satisfiedCapabilities.containsAll(decision.requiredCapabilities)) add("allow_with_unsatisfied_capabilities")
+            if (decision.approvalState !in setOf(ApprovalStateV1.NOT_REQUIRED, ApprovalStateV1.APPROVED)) add("allow_without_approval")
+        }
+        if (decision.effect == PolicyEffectV1.APPROVAL_REQUIRED && decision.approvalState != ApprovalStateV1.REQUIRED) {
+            add("approval_required_state_mismatch")
+        }
+        if (decision.effect == PolicyEffectV1.DENY && decision.reasonCodes.isEmpty()) add("deny_without_reason")
+    }
+
+    fun validateCapabilityGrant(
+        grant: CapabilityGrantV1,
+        request: ExecutionRequestV1,
+        requestedCapability: CapabilityRequestV1,
+        expectedPolicyVersion: String,
+        nowEpochMs: Long
+    ): List<String> = buildList {
+        if (!SAFE_ID.matches(grant.grantId) || grant.issuerId.isBlank()) add("capability_grant_identity_invalid")
+        if (grant.subjectId != request.principal.subjectId) add("capability_grant_subject_mismatch")
+        if (grant.componentId != request.componentId || grant.operationId != request.operationId) add("capability_grant_operation_mismatch")
+        if (grant.targetId != request.target.id || grant.environmentId != request.environment.id) add("capability_grant_target_mismatch")
+        if (grant.capability != requestedCapability.name || grant.resourceScope != requestedCapability.resourceScope) add("capability_grant_scope_mismatch")
+        if (grant.policyVersion != expectedPolicyVersion) add("capability_grant_policy_version_mismatch")
+        if (grant.issuedAtEpochMs <= 0L || grant.issuedAtEpochMs > nowEpochMs) add("capability_grant_issue_time_invalid")
+        if (grant.expiresAtEpochMs <= nowEpochMs || grant.expiresAtEpochMs <= grant.issuedAtEpochMs) add("capability_grant_expired")
     }
 
     /** Checks exact request binding and time bounds; signature verification must happen separately. */
