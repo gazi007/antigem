@@ -182,3 +182,8 @@ Important limits:
 - Vectors cover nested key ordering, array order, escaping, Unicode/UTF-16 key ordering, negative zero, exponent thresholds, subnormal and maximum finite numbers.
 - Added `ecosystem/policy-engine/signature-verifier.tests.mjs` and a Kotlin fixture-consuming test. Neither has been run on this branch.
 - This establishes a common parity harness, not a verified parity result. The existing private GW-0A CI pass remains evidence only for its own commit.
+### Deny-by-default invariant
+
+- The Kotlin policy snapshot validator now rejects a global default effect other than `deny`; the policy snapshot JSON Schema encodes the same invariant.
+- Added a test source for rejection of a globally permissive default. Not executed.
+- Component/operation `allow` rules remain possible only as explicit signed exceptions; the evaluator must continue applying the most restrictive matching effect.
