@@ -161,3 +161,36 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - Source edits: none to application code.
 - Build/test/install/migration: none performed in this checkpoint.
 - Next: complete exhaustive v172 source map and compare each useful PR #1/GW-0A artifact to the v172 tree; then record Phase 1 exit criteria before Phase 2.
+## Additional donor-branch findings (2026-12-21)
+
+### Private GW-0A work
+
+- `gazi007/antigem-private` PR #2 contains the typed Kotlin Policy Snapshot v1 contract and a Kotlin canonical JSON serializer plus golden-vector tests.
+- Its recorded test-only CI run 50708958648 completed successfully: Android unit tests, Go IDE bridge tests, Netcap tests, build-policy/provenance tests and browser workflow tests all completed successfully. This is evidence for that private PR commit only; it does not establish that the code is integrated into the v172 baseline or that the complete execution gateway is operational.
+- The serializer explicitly preserves the existing JavaScript schema-v1 canonicalization format and does not claim RFC 8785/JCS compliance. Keep that compatibility behavior; do not silently change signed bytes.
+- GW-0A remains declarative policy-contract work. It does not implement request-bound single-use approvals, durable execution jobs/audit, or connect privileged adapters.
+
+### Private environment-discovery and storage work
+
+- Private PR #20 adds typed read-only discovery for Termux packages/companions, HOME/PREFIX descriptors, ext4/disk images, rootfs directories/archives and distribution candidates. It preserves scope coverage and reports blocked/incomplete scans instead of claiming unvisited locations are empty.
+- It adds bounded Storage Access Framework traversal and artifact-header recognition. A candidate image or directory is not considered launch-ready merely because its name or header matches.
+- Its storage-routing work adds canonical path containment, symlink/traversal rejection, mount identity checks using mount information, fail-closed behavior when a selected mount disappears, and independent HOME/PREFIX selection.
+- Migration preflight is read-only: it checks capacity, overlap, existing destinations, symlinks and scan limits; it does not copy, create, delete or redirect data. The documented default reserve is 200 MiB.
+- The storage audit identifies additional consumers beyond Termux HOME/PREFIX: mini-app package staging and signed payloads, mini-app per-app data/SQLite, downloads, bridge attachments, image/media caches, cache janitor eviction, rootfs archives and model assets. Relocation must update accounting and recovery, not merely change a base directory.
+- SQLite WAL/SHM consistency, active mini-app pages/workers, cache eviction, mount lifecycle, free-space calculations and restore behavior are explicit preconditions before any storage routing activation.
+- PR #20's own description says several providers/resolvers are not yet wired to all runtime consumers; tests were added but not run; no migration, APK build, install or merge is claimed.
+
+### Repository ownership and integration rule
+
+- The private workspace does not contain the verified v172 source commit as a comparable Git ancestor (the cross-repository commit comparison returned not found). Treat its branches/PRs as donor implementations and evidence, not as the source baseline.
+- The active roadmap branch is therefore kept in `gazi007/antigem`, rooted at the exact v172 source commit. Port only reviewed, compatible changes into this lineage, preserving its package identity and source history.
+- Do not merge PR #1, PR #2 or PR #20 wholesale. Compare file-by-file, reconcile contracts and dependencies, and preserve unmodified v172 behavior.
+
+## Phase 1 decisions added
+
+1. Storage routing must be per-area and mount-aware, with app-private secrets/trust metadata and user-visible exports kept distinct from managed internal downloads.
+2. External HOME and PREFIX selection must be independent; neither becomes active until its exact root is verified, backup/restore is proven, and all hard-coded Termux paths and package hooks are accounted for.
+3. A storage migration must account for SQLite WAL/SHM, active workers, caches and janitor eviction, package staging, bootstrap downloads, rootfs archives and model assets.
+4. Discovery coverage is a first-class result: accessible, blocked, unscanned, truncated, verified candidate and runtime-ready must remain distinct states.
+5. CI evidence must identify repository, branch, commit, workflow and exact tasks. A passing test-only run on a donor branch is not a v172 integration pass.
+6. Existing Termux RUN_COMMAND inventory remains a fixed, bounded read-only bridge; it must not be generalized into arbitrary shell execution.
