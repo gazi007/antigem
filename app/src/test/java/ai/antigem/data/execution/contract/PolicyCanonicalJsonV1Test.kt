@@ -164,4 +164,16 @@ class PolicyCanonicalJsonV1Test {
             assertEquals(name, expected, PolicyCanonicalJsonV1.canonicalize(Json.parseToJsonElement(inputJson)))
         }
     }
+    @Test
+    fun requiresGlobalDenyByDefault() {
+        val policy = PolicySnapshotV1(
+            schemaVersion = 1,
+            version = "policy-allow-default",
+            expiresAt = "2026-12-22T00:00:00.000Z",
+            global = GlobalPolicyV1(PolicyEffectV1.ALLOW, emptyList()),
+            componentRules = emptyList(),
+            operationRules = emptyList()
+        )
+        assertTrue("policy_global_default_must_deny" in PolicySnapshotValidatorV1.validate(policy, nowEpochMs = 1L))
+    }
 }
