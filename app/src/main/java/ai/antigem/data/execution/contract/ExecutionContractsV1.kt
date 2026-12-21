@@ -65,7 +65,7 @@ data class CapabilityRequestV1(
 
 @Serializable
 data class ExecutionRequestV1(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int,
     val executionRequestId: String,
     val originatingRequestContextId: String? = null,
     val createdAtEpochMs: Long,
@@ -293,6 +293,8 @@ object ExecutionContractValidatorV1 {
             if (capability.resourceScope.isBlank() || capability.resourceScope.any { it.code < 0x20 || it.code in 0x7f..0x9f }) add("capability_scope_invalid_$index")
         }
         if (!SHA256.matches(request.inputDigest)) add("input_digest_invalid")
+        val computedInputDigest = runCatching { ExecutionRequestJsonV1.inputDigest(request.payload) }.getOrNull()
+        if (computedInputDigest == null || computedInputDigest != request.inputDigest) add("input_digest_mismatch")
         if (!SAFE_ID.matches(request.idempotencyKey)) add("idempotency_key_invalid")
     }
 
