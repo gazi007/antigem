@@ -1,6 +1,6 @@
 # AntiGem chronological master roadmap
 
-Status: Phase 1 baseline reconciliation in progress. This document is a planning/checkpoint artifact; it does not claim that later phases are implemented or verified.
+Status: Phase 1 source baseline and source-map checkpoint complete; Phase 2 contract design is next. This document is a planning/checkpoint artifact; it does not claim that later phases are implemented or verified.
 
 ## Authoritative baseline
 
@@ -157,10 +157,13 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 
 ## Current checkpoint
 
-- Phase 1: in progress; source identity and repository divergence recorded.
-- Source edits: none to application code.
-- Build/test/install/migration: none performed in this checkpoint.
-- Next: complete exhaustive v172 source map and compare each useful PR #1/GW-0A artifact to the v172 tree; then record Phase 1 exit criteria before Phase 2.
+- Phase 1: source baseline and source-to-architecture map complete. See `ecosystem/PHASE1_V172_SOURCE_MAP.md`.
+- Phase 1 preservation boundary: no application code, private data, settings, permissions, rootfs, mounts, symlinks or installed packages changed.
+- PR #1 donor workflow 50444954674 failed at its build/unit-test step; no successful APK artifact is established.
+- Private PR #2 GW-0A test-only workflow 50708958648 succeeded across Android unit tests, Go, Netcap, build-policy/provenance and browser workflow tests. This is donor-branch evidence only, not v172 integration evidence.
+- Private PR #20 environment-discovery/storage work remains donor-only; its description says tests were added but not run and no runtime migration/activation occurred.
+- No APK was built, signed, installed or published. No local build/test was run in this checkpoint.
+- Next: Phase 2 contract design and compatibility reconciliation before any gateway implementation.
 ## Additional donor-branch findings (2026-12-21)
 
 ### Private GW-0A work
