@@ -163,3 +163,9 @@ Important limits:
 - `validateRequest` recomputes the canonical payload digest and rejects a mismatch before the request can be considered structurally valid.
 - Added test source for payload mutation detection and stable request digest generation. Not executed.
 - Duplicate JSON object-key detection remains an open parser-hardening item; strict unknown-field handling alone does not prove duplicate-key rejection.
+### Machine-readable schemas
+
+- Added `ecosystem/schemas/execution-contracts-v1.schema.json` for the versioned execution request, principal/delegation, target/environment, capabilities, policy decision, approval ticket, adapter descriptor, job, receipt and audit event contracts.
+- Added `ecosystem/schemas/policy-snapshot-v1.schema.json` for the existing policy snapshot schemaVersion 1 and its distinct global/component/operation rule scopes.
+- The schemas use the Kotlin wire enum values and omit fields that Kotlin serialization omits when their nullable/default values are absent.
+- Schema files are source artifacts only. No JSON Schema validator was run; format-assertion support and cross-checking against actual serialized Kotlin fixtures remain open.
