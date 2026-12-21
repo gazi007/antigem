@@ -1,6 +1,5 @@
 package ai.antigem.data.execution.contract
 
-import android.util.Base64
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -291,7 +290,7 @@ object ExecutionContractValidatorV1 {
         if (capabilityKeys.distinct().size != capabilityKeys.size) add("duplicate_capability_request")
         request.requestedCapabilities.forEachIndexed { index, capability ->
             if (!CAPABILITY.matches(capability.name)) add("capability_name_invalid_$index")
-            if (capability.resourceScope.isBlank() || capability.resourceScope.any { it.isISOControl() }) add("capability_scope_invalid_$index")
+            if (capability.resourceScope.isBlank() || capability.resourceScope.any { it.code < 0x20 || it.code in 0x7f..0x9f }) add("capability_scope_invalid_$index")
         }
         if (!SHA256.matches(request.inputDigest)) add("input_digest_invalid")
         if (!SAFE_ID.matches(request.idempotencyKey)) add("idempotency_key_invalid")
@@ -369,12 +368,11 @@ object ExecutionContractValidatorV1 {
         if (ticket.signatureBase64.isBlank()) add("approval_signature_missing")
         else if (!BASE64.matches(ticket.signatureBase64)) add("approval_signature_encoding_invalid")
         else {
-            val signature = runCatching { Base64.decode(ticket.signatureBase64, Base64.DEFAULT) }.getOrNull()
-            if (signature == null || Base64.encodeToString(signature, Base64.NO_WRAP) != ticket.signatureBase64) {
-                add("approval_signature_encoding_invalid")
-            } else if (ticket.signatureAlgorithm == "Ed25519" && signature.size != 64) {
+            val padding = if (ticket.signatureBase64.endsWith("==")) 2 else if (ticket.signatureBase64.endsWith("=")) 1 else 0
+            val decodedLength = (ticket.signatureBase64.length / 4) * 3 - padding
+            if (ticket.signatureAlgorithm == "Ed25519" && decodedLength != 64) {
                 add("approval_signature_length_invalid")
-            } else if (ticket.signatureAlgorithm == "SHA256withECDSA" && signature.size !in 8..80) {
+            } else if (ticket.signatureAlgorithm == "SHA256withECDSA" && decodedLength !in 8..80) {
                 add("approval_signature_length_invalid")
             }
         }
