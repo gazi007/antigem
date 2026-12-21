@@ -216,3 +216,4 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - Added a shared canonicalization fixture consumed by both Kotlin and JavaScript test sources, plus the JavaScript schema-v1 reference canonicalizer/verifier. Cross-runtime parity tests have not been run on the v172 branch.
 - Enforced deny-by-default at the policy snapshot validator and schema level; explicit component/operation allow rules remain subject to the most-restrictive policy evaluation.
 - Added a shared execution-request fixture checked by both Kotlin and Node test sources for canonical bytes, payload digest and full request SHA-256. Cross-runtime tests remain unexecuted.
+- Added round-trip test source for all serializable execution-contract objects and aligned optional audit fields with the schema. Tests remain unexecuted.
