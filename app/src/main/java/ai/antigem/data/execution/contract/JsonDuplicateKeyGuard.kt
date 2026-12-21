@@ -22,15 +22,15 @@ object JsonDuplicateKeyGuard {
 
         private fun parseValue(depth: Int) {
             skipWhitespace()
-            when (source.getOrNull(index)) {
+            val current = source.getOrNull(index)
+            when (current) {
                 '{' -> parseObject(depth + 1)
                 '[' -> parseArray(depth + 1)
                 '"' -> parseString()
                 't' -> parseLiteral("true")
                 'f' -> parseLiteral("false")
                 'n' -> parseLiteral("null")
-                '-', in '0'..'9' -> parseNumber()
-                else -> fail("json_value_expected")
+                else -> if (current == '-' || isDigit(current)) parseNumber() else fail("json_value_expected")
             }
         }
 
@@ -103,19 +103,19 @@ object JsonDuplicateKeyGuard {
         private fun parseNumber() {
             consumeIf('-')
             if (consumeIf('0')) {
-                if (source.getOrNull(index) in '0'..'9') fail("json_number_leading_zero")
+                if (isDigit(source.getOrNull(index))) fail("json_number_leading_zero")
             } else {
-                if (source.getOrNull(index) !in '1'..'9') fail("json_number_integer_expected")
-                while (source.getOrNull(index) in '0'..'9') index++
+                if (!isNonZeroDigit(source.getOrNull(index))) fail("json_number_integer_expected")
+                while (isDigit(source.getOrNull(index))) index++
             }
             if (consumeIf('.')) {
-                if (source.getOrNull(index) !in '0'..'9') fail("json_number_fraction_expected")
-                while (source.getOrNull(index) in '0'..'9') index++
+                if (!isDigit(source.getOrNull(index))) fail("json_number_fraction_expected")
+                while (isDigit(source.getOrNull(index))) index++
             }
             if (consumeIf('e') || consumeIf('E')) {
                 if (!consumeIf('+')) consumeIf('-')
-                if (source.getOrNull(index) !in '0'..'9') fail("json_number_exponent_expected")
-                while (source.getOrNull(index) in '0'..'9') index++
+                if (!isDigit(source.getOrNull(index))) fail("json_number_exponent_expected")
+                while (isDigit(source.getOrNull(index))) index++
             }
         }
 
@@ -125,8 +125,12 @@ object JsonDuplicateKeyGuard {
         }
 
         private fun skipWhitespace() {
-            while (source.getOrNull(index) in listOf(' ', '\n', '\r', '\t')) index++
+            while (source.getOrNull(index)?.let { it == ' ' || it == '\n' || it == '\r' || it == '\t' } == true) index++
         }
+
+        private fun isDigit(char: Char?): Boolean = char != null && char in '0'..'9'
+
+        private fun isNonZeroDigit(char: Char?): Boolean = char != null && char in '1'..'9'
 
         private fun checkDepth(depth: Int) {
             if (depth > maxDepth) fail("json_nesting_limit_exceeded")
