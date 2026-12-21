@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:antigem:policy-snapshot:v1",
+  "title": "AntiGem Policy Snapshot v1",
+  "description": "Signed declarative policy snapshot. A valid snapshot does not authorize a particular execution request.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "version", "expiresAt", "global", "componentRules", "operationRules"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "version": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "expiresAt": { "type": "string", "format": "date-time" },
+    "global": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultEffect", "rules"],
+      "properties": {
+        "defaultEffect": { "$ref": "#/$defs/effect" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/globalRule" } }
+      }
+    },
+    "componentRules": { "type": "array", "items": { "$ref": "#/$defs/componentRule" } },
+    "operationRules": { "type": "array", "items": { "$ref": "#/$defs/operationRule" } }
+  },
+  "$defs": {
+    "effect": { "enum": ["allow", "approval_required", "deny"] },
+    "capability": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$" },
+    "identifier": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "globalRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["capability", "effect"],
+      "properties": { "capability": { "$ref": "#/$defs/capability" }, "effect": { "$ref": "#/$defs/effect" } }
+    },
+    "componentRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["capability", "effect", "component"],
+      "properties": {
+        "capability": { "$ref": "#/$defs/capability" },
+        "effect": { "$ref": "#/$defs/effect" },
+        "component": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "operationRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["capability", "effect", "component", "operation"],
+      "properties": {
+        "capability": { "$ref": "#/$defs/capability" },
+        "effect": { "$ref": "#/$defs/effect" },
+        "component": { "$ref": "#/$defs/identifier" },
+        "operation": { "$ref": "#/$defs/identifier" }
+      }
+    }
+  }
+}
