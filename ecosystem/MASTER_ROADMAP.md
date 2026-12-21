@@ -213,3 +213,4 @@ Exit gate: signed release candidate with traceable source, reproducible evidence
 - No tests were executed.
 - Added machine-readable JSON Schemas for execution contracts v1 and policy snapshot v1 under `ecosystem/schemas/`. They are not yet validator-checked or cross-checked against generated Kotlin fixtures.
 - Added duplicate-key preflight parsing for signed policy and execution-request JSON, including escaped-equivalent key detection and a nesting limit. Test source is present but unexecuted.
+- Added a shared canonicalization fixture consumed by both Kotlin and JavaScript test sources, plus the JavaScript schema-v1 reference canonicalizer/verifier. Cross-runtime parity tests have not been run on the v172 branch.
