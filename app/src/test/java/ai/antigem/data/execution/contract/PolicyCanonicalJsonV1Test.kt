@@ -9,7 +9,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PolicyCanonicalJsonV1Test {
@@ -177,5 +176,14 @@ class PolicyCanonicalJsonV1Test {
             operationRules = emptyList()
         )
         assertTrue("policy_global_default_must_deny" in PolicySnapshotValidatorV1.validate(policy, nowEpochMs = 1L))
+    }
+
+    @Test
+    fun sharedPolicySnapshotFixturePassesTypedAndSemanticValidation() {
+        val source = requireNotNull(javaClass.getResourceAsStream("/execution/policy-snapshot-v1.json"))
+            .bufferedReader().use { it.readText() }
+        val policy = PolicySnapshotJsonV1.decode(source)
+        assertEquals(emptyList<String>(), PolicySnapshotValidatorV1.validate(policy, nowEpochMs = 1_800_000_000_000L))
+        assertEquals(policy, PolicySnapshotJsonV1.decode(PolicySnapshotJsonV1.encode(policy)))
     }
 }
