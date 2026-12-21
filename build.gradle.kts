@@ -6,3 +6,10 @@ plugins {
   alias(libs.plugins.kotlin.serialization) apply false
   alias(libs.plugins.wire) apply false
 }
+
+// Keep resolved project dependencies stable across CI and developer machines.
+allprojects {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+}
