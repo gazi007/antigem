@@ -1,0 +1,61 @@
+# Phase 3.5 — Termux storage discovery (read-only checkpoint)
+
+Date: 2026-12-22
+
+## Method and safety
+
+Discovery was performed through the connected Android ARM64 Termux companion using directory listings and bounded read-only `stat`, `stat -f`, `readlink`, `ls` and selected `du` commands.
+
+No files were moved, copied, deleted, modified or installed. No partition was formatted, no mount or symlink was changed, and no Linux rootfs was started or altered. Large recursive `du` scans were stopped when they began traversing mounted/pseudo-filesystem trees or exceeded the useful bounded scope.
+
+## Verified storage identity
+
+The following paths report the same device and inode, establishing that they are aliases of the same directory object rather than separate copies:
+
+- Termux HOME: `/data/data/com.termux/files/home`
+- Shared HOME: `/mnt/termux300/termux/home`
+- Termux PREFIX: `/data/data/com.termux/files/usr`
+- Shared PREFIX: `/mnt/termux300/termux/usr`
+
+The Termux `files` parent itself is on internal F2FS, while HOME and PREFIX are on the shared external filesystem. The parent contains `home`, `usr` and a small `usr_empty_recovery` directory. Therefore, HOME and PREFIX have already been routed to the shared workspace; attempting to move them again would be incorrect.
+
+A second alias was verified:
+
+- `/data/data/com.termux/files/home/kali-arm64`
+- `/data/local/nhsystem/kali-shared`
+
+Both report the same device/inode. Treat them as one Kali root tree exposed through two paths, not two independent Kali installations.
+
+## Capacity snapshot
+
+Filesystem statistics from `stat -f`:
+
+| Area | Filesystem report | Total | Used | Available |
+|---|---|---:|---:|---:|
+| Internal app-data filesystem (`/data/data/com.termux`) | F2FS | 224.84 GiB | 142.64 GiB | 82.20 GiB |
+| Shared workspace filesystem (`/mnt/termux300/termux`) | ext2/ext3 family report | 295.17 GiB | 286.17 GiB | 9.00 GiB |
+
+The shared filesystem has only about 3% free capacity. Do not assume it can safely accept another full Linux rootfs. The filesystem type string is the value reported by `stat -f`; mount options and kernel mount-table details were not independently inspected in this pass.
+
+The measured non-mounted Termux app-private subdirectories (app textures, WebView, cache, code cache, no-backup, shared preferences and the empty-PREFIX recovery directory) total roughly 303 KB. This is not a measurement of Android's entire package footprint, but it shows there is no substantial private HOME/PREFIX payload waiting to be moved from internal storage.
+
+## Existing environment inventory
+
+- Kali: a populated ARM64 root tree exists at `home/kali-arm64`; its alias is `/data/local/nhsystem/kali-shared`. Package metadata and the normal Linux root hierarchy are present.
+- Arch Linux: `LinuxShared/ProotDistroExt4/runtime/containers/archlinux/rootfs` exists, with associated runtime/session and OCI cache directories.
+- Debian: `home/distros` was empty. A Debian 13 proot-distro backup archive exists at `LinuxShared/proot-distro/backups/`; a Robin project Debian virtual environment also exists. Neither proves that a complete active Debian rootfs is currently installed. Archive integrity and restore readiness have not yet been checked.
+- Projects: the Termux HOME contains existing ALHacking, Robin, REA CLI, DarkFly and other project trees. Because HOME is already on the shared filesystem, these are not internal-storage migration candidates.
+- Android SDK/NDK: `/mnt/termux300/termux/sdk` and its cache contain SDK/NDK installations, staged directories and archives. They are on the shared filesystem and are possible future ext4 space-audit candidates, not internal-storage reclamation candidates.
+- Ollama model storage exists under HOME; its contents and credentials were not inspected.
+
+## Decision and next gates
+
+1. Do not relocate HOME or PREFIX: they already alias the shared workspace.
+2. Do not install Debian or expand Kali yet: the shared filesystem has only about 9 GiB free.
+3. Do not delete SDK archives, caches, project environments, backups or rootfs data. They need a separate ownership/duplication and restore audit.
+4. Next read-only work should verify the Debian backup archive metadata/integrity, identify whether any other active distro rootfs exists, and produce a bounded size report for selected top-level ext4 consumers without traversing `/proc`, `/sys`, `/dev` or active mounts.
+5. Only after a verified storage map, backup/restore plan and rollback plan should a separate migration/install proposal be presented for approval.
+
+## Phase status
+
+Phase 3.5 discovery is in progress. The key finding is that Termux HOME/PREFIX are already on the shared filesystem; the immediate constraint is shared-filesystem capacity, not unrelocated Termux HOME/PREFIX data.
