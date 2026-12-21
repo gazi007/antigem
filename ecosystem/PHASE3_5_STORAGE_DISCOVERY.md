@@ -211,3 +211,10 @@ They are not complete duplicates. The Debian-rootfs SDK also contains Android pl
 - Termux:X11 Android app is installed, but the `termux-x11` Termux package and `termux-x11` command were not found in the inspected dpkg database/PATH. This is a later GUI-phase integration, not a reason to install it during Phase 3.5.
 - Termux:Boot Android app is installed; no `termux-boot` dpkg package record was found in the inspected status database.
 - Termux app version and AntiGem's runtime grant for `com.termux.permission.RUN_COMMAND` remain unverified. Do not grant permissions or enable a new execution route automatically.
+
+
+### Existing SSH-based terminal adapter candidate
+
+The shared Termux prefix already has OpenSSH 10.6p2 and `openssh-sftp-server` installed. AntiGem's existing terminal implementation already supports SSH PTY sessions through JSch; `SshSessionFactory` supports private-key authentication and pins host keys. This provides a possible non-root path for the AntiGem terminal UI to use the Termux-owned HOME/PREFIX without direct cross-UID filesystem access.
+
+The Termux `sshd` runit service is currently down (its service directory contains the `down` marker); no Termux `sshd` process was found. A read-only `sshd -T` configuration query reports port 8022, wildcard listen addresses, password authentication enabled and TCP forwarding enabled. Do not start this configuration unchanged. Any future adapter should use a dedicated key, loopback-only binding, key-only authentication, disabled password/keyboard-interactive authentication, and only the forwarding/session features actually required; the SSH host key must be pinned by AntiGem. No service was started, no SSH config or authorized_keys file was changed, and no credentials were read.
