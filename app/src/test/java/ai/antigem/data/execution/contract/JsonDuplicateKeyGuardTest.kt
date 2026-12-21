@@ -27,4 +27,12 @@ class JsonDuplicateKeyGuardTest {
         val nested = "[".repeat(4) + "0" + "]".repeat(4)
         assertTrue(runCatching { JsonDuplicateKeyGuard.requireNoDuplicateKeys(nested, maxDepth = 3) }.isFailure)
     }
+    @Test
+    fun strictPolicyAndRequestDecodersRejectDuplicateKeysBeforeParsing() {
+        val duplicate = "{\"schemaVersion\":1,\"schemaVersion\":1}"
+        val requestError = runCatching { ExecutionRequestJsonV1.decode(duplicate) }.exceptionOrNull()
+        val policyError = runCatching { PolicySnapshotJsonV1.decode(duplicate) }.exceptionOrNull()
+        assertTrue(requestError?.message.orEmpty().startsWith("json_duplicate_object_key"))
+        assertTrue(policyError?.message.orEmpty().startsWith("json_duplicate_object_key"))
+    }
 }
