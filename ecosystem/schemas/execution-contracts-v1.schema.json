@@ -10,7 +10,7 @@
     "principalKind": { "enum": ["owner", "user", "agent", "component", "system", "remote"] },
     "principalClaim": {
       "type": "object", "additionalProperties": false,
-      "required": ["kind", "subjectId", "issuer", "authenticationMethod", "delegationChain"],
+      "required": ["kind", "subjectId", "issuer", "authenticationMethod"],
       "properties": {
         "kind": { "$ref": "#/$defs/principalKind" },
         "subjectId": { "$ref": "#/$defs/id" },
@@ -54,7 +54,7 @@
     },
     "capabilityRequest": {
       "type": "object", "additionalProperties": false,
-      "required": ["name", "resourceScope", "constraints"],
+      "required": ["name", "resourceScope"],
       "properties": {
         "name": { "$ref": "#/$defs/capabilityName" },
         "resourceScope": { "type": "string", "minLength": 1, "maxLength": 1024 },
@@ -85,7 +85,7 @@
     },
     "capabilityGrant": {
       "type": "object", "additionalProperties": false,
-      "required": ["grantId", "subjectId", "componentId", "operationId", "capability", "resourceScope", "targetId", "environmentId", "issuerId", "policyVersion", "issuedAtEpochMs", "expiresAtEpochMs", "constraints"],
+      "required": ["grantId", "subjectId", "componentId", "operationId", "capability", "resourceScope", "targetId", "environmentId", "issuerId", "policyVersion", "issuedAtEpochMs", "expiresAtEpochMs"],
       "properties": {
         "grantId": { "$ref": "#/$defs/id" },
         "subjectId": { "$ref": "#/$defs/id" },
@@ -108,7 +108,7 @@
       "properties": {
         "executionRequestId": { "$ref": "#/$defs/id" },
         "requestDigest": { "$ref": "#/$defs/sha256" },
-        "effect": { "enum": ["ALLOW", "DENY", "APPROVAL_REQUIRED"] },
+        "effect": { "enum": ["allow", "deny", "approval_required"] },
         "policyVersion": { "type": "string", "minLength": 1 },
         "policyDigest": { "$ref": "#/$defs/sha256" },
         "evaluatorVersion": { "type": "string", "minLength": 1 },
@@ -120,7 +120,7 @@
         "requiredCapabilities": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/capabilityName" } },
         "satisfiedCapabilities": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/capabilityName" } },
         "matchedRuleIds": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-        "approvalState": { "enum": ["NOT_REQUIRED", "REQUIRED", "APPROVED", "REJECTED", "EXPIRED", "INVALID"] },
+        "approvalState": { "enum": ["not_required", "required", "approved", "rejected", "expired", "invalid"] },
         "reasonCodes": { "type": "array", "items": { "$ref": "#/$defs/id" } }
       }
     },
@@ -169,7 +169,7 @@
         "jobId": { "$ref": "#/$defs/id" },
         "executionRequestId": { "$ref": "#/$defs/id" },
         "requestDigest": { "$ref": "#/$defs/sha256" },
-        "state": { "enum": ["CREATED", "WAITING_APPROVAL", "QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED", "INTERRUPTED", "OUTCOME_UNKNOWN"] },
+        "state": { "enum": ["created", "waiting_approval", "queued", "running", "succeeded", "failed", "cancelled", "interrupted", "outcome_unknown"] },
         "createdAtEpochMs": { "type": "integer", "minimum": 1 },
         "updatedAtEpochMs": { "type": "integer", "minimum": 1 },
         "attempt": { "type": "integer", "minimum": 0 },
@@ -181,7 +181,7 @@
     },
     "executionReceipt": {
       "type": "object", "additionalProperties": false,
-      "required": ["receiptId", "executionRequestId", "requestDigest", "adapterId", "adapterVersion", "startedAtEpochMs", "completedAtEpochMs", "outcome", "recoveryRequired"],
+      "required": ["receiptId", "executionRequestId", "requestDigest", "adapterId", "adapterVersion", "startedAtEpochMs", "completedAtEpochMs", "outcome"],
       "properties": {
         "receiptId": { "$ref": "#/$defs/id" },
         "executionRequestId": { "$ref": "#/$defs/id" },
