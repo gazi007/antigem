@@ -112,4 +112,40 @@ class PolicyCanonicalJsonV1Test {
             PolicyCanonicalJsonV1.canonicalize(input)
         )
     }
+    @Test
+    fun validatesPolicyVersionExpiryAndRuleScope() {
+        val valid = PolicySnapshotV1(
+            schemaVersion = 1,
+            version = "policy-1",
+            expiresAt = "2026-12-22T00:00:00.000Z",
+            global = GlobalPolicyV1(PolicyEffectV1.DENY, emptyList()),
+            componentRules = listOf(PolicyRuleV1("terminal.read", PolicyEffectV1.ALLOW, component = "antigem.terminal")),
+            operationRules = listOf(PolicyRuleV1("terminal.read", PolicyEffectV1.APPROVAL_REQUIRED, component = "antigem.terminal", operation = "session.read"))
+        )
+        assertEquals(emptyList<String>(), PolicySnapshotValidatorV1.validate(valid, nowEpochMs = 1L))
+        val invalid = valid.copy(
+            schemaVersion = 2,
+            expiresAt = "not-a-timestamp",
+            componentRules = listOf(PolicyRuleV1("terminal.read", PolicyEffectV1.ALLOW)),
+            operationRules = listOf(PolicyRuleV1("terminal.read", PolicyEffectV1.DENY, component = "antigem.terminal"))
+        )
+        val errors = PolicySnapshotValidatorV1.validate(invalid, nowEpochMs = 1L)
+        assertTrue("policy_schema_unsupported" in errors)
+        assertTrue("policy_expiry_invalid" in errors)
+        assertTrue("policy_component_rule_scope_invalid_0" in errors)
+        assertTrue("policy_operation_rule_scope_invalid_0" in errors)
+    }
+
+    @Test
+    fun rejectsExpiredPolicySnapshot() {
+        val policy = PolicySnapshotV1(
+            schemaVersion = 1,
+            version = "policy-expired",
+            expiresAt = "2026-12-19T00:00:00Z",
+            global = GlobalPolicyV1(PolicyEffectV1.DENY, emptyList()),
+            componentRules = emptyList(),
+            operationRules = emptyList()
+        )
+        assertTrue("policy_snapshot_expired" in PolicySnapshotValidatorV1.validate(policy, nowEpochMs = 1_800_000_000_000L))
+    }
 }
